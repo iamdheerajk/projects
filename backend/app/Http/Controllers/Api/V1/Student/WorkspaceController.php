@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Student;
 
 use App\Models\User;
+use App\Services\Assessment\AssignmentEvidence;
 use App\Services\LessonCompletion;
 use App\Services\StudentLearning;
 use Illuminate\Http\JsonResponse;
@@ -55,7 +56,7 @@ class WorkspaceController
         $user = $request->user();
         $work = match ($panel) {
             'assignments' => $this->assignmentRows($user)
-                ->leftJoin('submissions', fn ($join) => $join->on('submissions.assignment_id', '=', 'assignments.id')->on('submissions.enrollment_id', '=', 'enrollments.id')->where('submissions.attempt_number', 1))
+                ->leftJoin('submissions', fn ($join) => AssignmentEvidence::latest($join, 'enrollments.id'))
                 ->addSelect('submissions.status as submission_status', 'submissions.id as submission_id')
                 ->addSelect([
                     'score' => DB::table('submission_reviews')->whereColumn('submission_id', 'submissions.id')->orderByDesc('updated_at')->orderByDesc('id')->limit(1)->select('score'),
@@ -84,9 +85,11 @@ class WorkspaceController
             DB::table('users')->where('id', $user->id)->lockForUpdate()->first();
             $row = $this->assignmentRows($user)->where('assignments.id', $assignment)->first();
             abort_unless($row, 404);
+            $definition = DB::table('assignments')->find($assignment);
+            abort_if($definition->code_language || $definition->approval_required || $definition->rubric_id, 409, 'Open the assignment workspace to submit.');
             $existing = DB::table('submissions')->where('assignment_id', $assignment)->where('enrollment_id', $row->enrollment_id)->where('attempt_number', 1)->first();
             if ($existing) {
-                abort_unless($existing->response === $input['response'], 409);
+                abort_unless($existing->response === $input['response'] && $existing->submitted_at, 409);
 
                 return $this->result(['submitted' => true]);
             }
@@ -136,7 +139,7 @@ class WorkspaceController
     private function skillsRows(User $user)
     {
         return DB::table('skill_evidence')->join('skills', 'skills.id', '=', 'skill_evidence.skill_id')
-            ->where('user_id', $user->id)->orderByDesc('skill_evidence.id')->select('skill_evidence.id', 'skills.name as title', 'skill_evidence.title as description');
+            ->where('user_id', $user->id)->orderByDesc('skill_evidence.id')->select('skill_evidence.id', 'skills.name as title', 'skill_evidence.title as description', 'skill_evidence.level', 'skill_evidence.verified_at');
     }
 
     private function activity(User $user): array

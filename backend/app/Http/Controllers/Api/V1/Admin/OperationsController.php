@@ -170,6 +170,10 @@ class OperationsController
         ]);
         $submission = DB::table('submissions')->lockForUpdate()->find($fields['id']);
         abort_unless($submission, 404);
+        $definition = DB::table('assignments')->find($submission->assignment_id);
+        abort_if($submission->revision || $definition->rubric_id || $definition->approval_required ||
+            $definition->project_id || DB::table('assignment_skills')->where('assignment_id', $definition->id)->exists(),
+            409, 'Use the assessment review workspace.');
         abort_unless(in_array($submission->status, ['submitted', 'pending', 'pending_review', 'reviewed'], true), 409);
         DB::table('submission_reviews')->upsert([
             'submission_id' => $submission->id, 'reviewer_id' => $actor->id, 'score' => $fields['score'], 'feedback' => $fields['feedback'],

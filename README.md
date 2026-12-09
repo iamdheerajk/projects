@@ -19,3 +19,7 @@ See the [private video operating guide](video-pipeline/README.md) and [pilot res
 ## Learning engine
 
 See the [lesson and Focus Zone operating notes](docs/learning-engine.md).
+
+## Assessments
+
+See the [assessment and practical evidence guide](docs/assessment-engine.md).

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/controls";
+import { AssignmentCard } from "@/features/assessment/assignment";
 import { Card, State } from "@/components/ui/data";
 import {
   dateTime,
@@ -26,55 +27,44 @@ export const panelTitles = {
 };
 type Panel = keyof typeof panelTitles;
 
-function Assignment({ row }: { row: Row }) {
-  const submit = useStudentMutation<unknown>();
-  function send(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    submit.mutate({
-      path: `assignments/${row.id}/submit`,
-      values: { response: new FormData(event.currentTarget).get("response") },
-    });
-  }
-
+function DeclareSkill() {
+  const [skillId, setSkillId] = useState(0);
+  const options = useStudent<{ id: number; name: string }[]>("skills/options");
+  const action = useStudentMutation<{ recorded: boolean }>();
   return (
     <Card className="content-stack">
-      <h3>{row.title}</h3>
-      <p className="ui-hint">
-        {row.course_title}
-        {row.due_at ? ` · Due ${dateTime(row.due_at)}` : ""}
-      </p>
-      <p className="whitespace-pre-wrap">{row.instructions}</p>
-      {row.submission_status || submit.isSuccess ? (
-        <div>
-          <p role="status">
-            {row.submission_status === "reviewed" ? "Reviewed" : "Submitted"}
-          </p>
-          {row.score != null && <p>Score: {row.score} / 100</p>}
-          {row.feedback && (
-            <p className="whitespace-pre-wrap">{row.feedback}</p>
-          )}
-        </div>
-      ) : (
-        <form className="marketing-form" onSubmit={send}>
-          <label className="ui-field">
-            Your submission
-            <textarea
-              className="ui-input"
-              name="response"
-              maxLength={6000}
-              rows={5}
-              required
-            />
-          </label>
-          <Button type="submit" disabled={submit.isPending}>
-            Submit assignment
-          </Button>
-          {submit.error && (
-            <p className="ui-field-error" role="alert">
-              {failure(submit.error)}
-            </p>
-          )}
-        </form>
+      <h2>Declare a skill</h2>
+      <label className="ui-field">
+        <span>Skill</span>
+        <select
+          className="ui-input"
+          value={skillId}
+          onChange={(event) => setSkillId(Number(event.target.value))}
+        >
+          <option value={0}>Choose a skill</option>
+          {options.data?.map((skill) => (
+            <option key={skill.id} value={skill.id}>
+              {skill.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div>
+        <Button
+          disabled={!skillId || action.isPending}
+          onClick={() =>
+            action.mutate({
+              path: "skills/self-declare",
+              values: { skill_id: skillId },
+            })
+          }
+        >
+          Add self-declared skill
+        </Button>
+      </div>
+      {action.isSuccess && <p role="status">Skill added</p>}
+      {(action.error || options.error) && (
+        <p role="alert">{failure(action.error ?? options.error)}</p>
       )}
     </Card>
   );
@@ -91,6 +81,15 @@ function Entry({
   return (
     <Card className="content-stack">
       <h3>{row.title}</h3>
+      {panel === "skills" && (
+        <p className="ui-hint">
+          {row.level === "verified"
+            ? "Verified by instructor"
+            : row.level === "assessed"
+              ? "Assessed"
+              : "Self-declared"}
+        </p>
+      )}
       {row.description && (
         <p className="whitespace-pre-wrap">{row.description}</p>
       )}
@@ -142,6 +141,7 @@ export function StudentPanel({ panel }: { panel: Panel }) {
   return (
     <div className="student-stack">
       <h1 className="page-title">{panelTitles[panel]}</h1>
+      {panel === "skills" && <DeclareSkill />}
       <QueryState
         pending={query.isPending}
         error={query.error}
@@ -153,7 +153,7 @@ export function StudentPanel({ panel }: { panel: Panel }) {
             <div className="content-stack">
               {records.data.map((row) =>
                 panel === "assignments" ? (
-                  <Assignment key={row.id} row={row} />
+                  <AssignmentCard key={row.id} row={row} />
                 ) : (
                   <Entry key={row.id} row={row} panel={panel} />
                 ),

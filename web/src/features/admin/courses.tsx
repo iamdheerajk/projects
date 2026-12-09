@@ -3,6 +3,12 @@
 import { useState, type ReactNode } from "react";
 import { Button, Dropdown, Field } from "@/components/ui/controls";
 import { Card } from "@/components/ui/data";
+import {
+  AssignmentFields,
+  QuizFields,
+  type AuthorAssignment,
+  type AuthorQuiz,
+} from "@/features/assessment/author";
 import { VideoPreview } from "@/features/video/player";
 import { staffDownload } from "@/features/marketing/services/public-api";
 import {
@@ -21,25 +27,16 @@ type Lookups = {
   categories: Named[];
   skills: Named[];
   instructors: Named[];
+  projects: Named[];
   videos: { id: number; original_name: string | null }[];
 };
 type Row = { id: number; title: string };
-type Quiz = Row & {
-  questions: {
-    prompt: string;
-    question_options: { body: string; is_correct: boolean }[];
-  }[];
-};
 type Lesson = Row & {
   body: string | null;
   video_asset_id: number | null;
   lesson_resources: Row[];
-  assignments: (Row & {
-    kind: string;
-    instructions: string;
-    due_at?: string | null;
-  })[];
-  quizzes: Quiz[];
+  assignments: AuthorAssignment[];
+  quizzes: AuthorQuiz[];
 };
 type Module = Row & { lessons: Lesson[] };
 type Course = Row & {
@@ -497,172 +494,14 @@ function LessonContent({
   );
 }
 
-function QuizFields({
-  lesson,
-  quiz,
-  save,
-  busy,
-}: {
-  lesson: Lesson;
-  quiz?: Quiz;
-  save: Save;
-  busy: boolean;
-}) {
-  const [count, setCount] = useState(quiz?.questions.length ?? 1);
-  const id = quiz?.id ?? `new-${lesson.id}`;
-  return (
-    <StaffForm
-      label={quiz ? "Replace quiz questions" : "Create quiz"}
-      disabled={busy}
-      onSave={(form) => {
-        const questions = Array.from({ length: count }, (_, i) => ({
-          prompt: form.get(`prompt-${i}`),
-          options: split(form.get(`options-${i}`)),
-          correct: Number(form.get(`correct-${i}`)) - 1,
-        }));
-        save("quiz", {
-          lesson_id: lesson.id,
-          quiz_id: quiz?.id,
-          title: form.get("title"),
-          confirm: form.get("confirm"),
-          questions,
-        });
-      }}
-    >
-      <Field
-        id={`quiz-title-${id}`}
-        name="title"
-        label="Quiz title"
-        defaultValue={quiz?.title}
-        maxLength={180}
-        required
-      />
-      {Array.from({ length: count }, (_, index) => {
-        const question = quiz?.questions[index];
-        const correct =
-          question?.question_options.findIndex((option) => option.is_correct) ??
-          -1;
-        return (
-          <fieldset key={index} className="staff-subgroup content-stack">
-            <legend>Question {index + 1}</legend>
-            <Field
-              id={`prompt-${id}-${index}`}
-              name={`prompt-${index}`}
-              label="Question prompt"
-              defaultValue={question?.prompt}
-              required
-            />
-            <TextArea
-              label="Answer options, one per line (2 to 6)"
-              name={`options-${index}`}
-              value={question?.question_options
-                .map((option) => option.body)
-                .join("\n")}
-              required
-            />
-            <Field
-              id={`correct-${id}-${index}`}
-              name={`correct-${index}`}
-              label="Correct option number"
-              type="number"
-              min={1}
-              max={6}
-              defaultValue={correct >= 0 ? correct + 1 : 1}
-              required
-            />
-          </fieldset>
-        );
-      })}
-      <div className="staff-actions">
-        <Button
-          variant="secondary"
-          disabled={busy || count >= 30}
-          onClick={() => setCount((value) => value + 1)}
-        >
-          Add question
-        </Button>
-        <Button
-          variant="quiet"
-          disabled={busy || count <= 1}
-          onClick={() => setCount((value) => value - 1)}
-        >
-          Remove last question from form
-        </Button>
-      </div>
-      {quiz && (
-        <Confirm>
-          Replace the current quiz questions. Quizzes with learner attempts are
-          protected.
-        </Confirm>
-      )}
-    </StaffForm>
-  );
-}
-
-function AssignmentFields({
-  lesson,
-  assignment,
-  busy,
-  save,
-}: {
-  lesson: Lesson;
-  assignment?: Lesson["assignments"][number];
-  busy: boolean;
-  save: Save;
-}) {
-  const id = assignment?.id ?? `new-${lesson.id}`;
-  return (
-    <StaffForm
-      label={assignment ? "Save assessment" : "Add assessment"}
-      disabled={busy}
-      onSave={(form) =>
-        save("assignment", {
-          ...entries(form),
-          lesson_id: lesson.id,
-          assignment_id: assignment?.id,
-        })
-      }
-    >
-      <Field
-        id={`assessment-title-${id}`}
-        name="title"
-        label="Assessment title"
-        defaultValue={assignment?.title}
-        maxLength={180}
-        required
-      />
-      <Dropdown
-        id={`assessment-kind-${id}`}
-        name="kind"
-        label="Assessment type"
-        defaultValue={assignment?.kind ?? "assignment"}
-      >
-        <option value="assignment">Assignment</option>
-        <option value="practical">Practical task</option>
-      </Dropdown>
-      <Field
-        id={`assessment-due-${id}`}
-        name="due_at"
-        label="Deadline (UTC, optional)"
-        type="datetime-local"
-        defaultValue={assignment?.due_at?.replace(" ", "T").slice(0, 16) ?? ""}
-      />
-      <TextArea
-        name="instructions"
-        label="Instructions"
-        value={assignment?.instructions}
-        required
-      />
-    </StaffForm>
-  );
-}
-
 function Assessments({
   course,
+  lookups,
   save,
   busy,
 }: {
   course: Course;
+  lookups: Lookups;
   save: Save;
   busy: boolean;
 }) {
@@ -676,13 +515,21 @@ function Assessments({
           <div className="content-stack">
             <details>
               <summary>Add an assignment or practical task</summary>
-              <AssignmentFields lesson={lesson} save={save} busy={busy} />
+              <AssignmentFields
+                lessonId={lesson.id}
+                skills={lookups.skills}
+                projects={lookups.projects}
+                save={save}
+                busy={busy}
+              />
             </details>
             {lesson.assignments.map((assignment) => (
               <details key={assignment.id}>
                 <summary>{assignment.title}</summary>
                 <AssignmentFields
-                  lesson={lesson}
+                  lessonId={lesson.id}
+                  skills={lookups.skills}
+                  projects={lookups.projects}
                   assignment={assignment}
                   save={save}
                   busy={busy}
@@ -691,13 +538,13 @@ function Assessments({
             ))}
             <details>
               <summary>Add a quiz</summary>
-              <QuizFields lesson={lesson} save={save} busy={busy} />
+              <QuizFields lessonId={lesson.id} save={save} busy={busy} />
             </details>
             {lesson.quizzes.map((quiz) => (
               <details key={quiz.id}>
                 <summary>{quiz.title}</summary>
                 <QuizFields
-                  lesson={lesson}
+                  lessonId={lesson.id}
                   quiz={quiz}
                   save={save}
                   busy={busy}
@@ -929,7 +776,14 @@ function Editor({ id, admin }: { id: number; admin: boolean }) {
           );
           break;
         case 3:
-          panel = <Assessments course={course} save={save} busy={busy} />;
+          panel = (
+            <Assessments
+              course={course}
+              lookups={lookups.data}
+              save={save}
+              busy={busy}
+            />
+          );
           break;
         case 4:
           panel = admin ? (

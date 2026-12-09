@@ -692,3 +692,31 @@ a.path-row:hover strong {
 .lesson-study textarea {
   resize: vertical;
 }
+
+.assessment-toolbar {
+  justify-content: space-between;
+}
+
+.assessment-clock {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.assessment-code {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  tab-size: 2;
+  width: 100%;
+  max-height: 30rem;
+  overflow: auto;
+}
+
+textarea.assessment-code {
+  min-height: 14rem;
+  resize: vertical;
+  white-space: pre;
+}
+
+.review-row {
+  justify-content: space-between;
+}

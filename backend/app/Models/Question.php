@@ -10,6 +10,11 @@ class Question extends Model
 {
     protected $table = 'questions';
 
+    protected function casts(): array
+    {
+        return ['accepted_answers' => 'array'];
+    }
+
     public function quiz(): BelongsTo
     {
         return $this->belongsTo(Quiz::class, 'quiz_id');

@@ -24,7 +24,9 @@ import {
 import { VideoPlayer } from "@/features/video/player";
 import { useLessonSync, type Completion } from "./sync";
 import { FocusTimer } from "./timer";
-import { KnowledgeCheck, LessonNotes, LessonTask, MentorSupport } from "./work";
+import { LessonNotes, MentorSupport } from "./work";
+import { KnowledgeCheck } from "@/features/assessment/quiz";
+import { AssignmentWork } from "@/features/assessment/assignment";
 
 type LessonLink = { id: number; title: string };
 type Module = {
@@ -183,6 +185,13 @@ function LessonScreen({ detail, id }: { detail: Detail; id: number }) {
   const next = detail.lessons[at + 1];
   const done = detail.progress.completed_ids.includes(id);
   const requirements = detail.completion;
+  const awaitingReview = requirements.tasks.some(
+    (task) =>
+      task.approval_required &&
+      ["submitted", "pending", "pending_review", "under_review"].includes(
+        task.submission_status ?? "",
+      ),
+  );
   useEffect(() => {
     function exit() {
       if (!document.fullscreenElement) setQuiet(false);
@@ -287,7 +296,9 @@ function LessonScreen({ detail, id }: { detail: Detail; id: number }) {
                 <p>
                   {requirements.tasks_done
                     ? "Practical work submitted"
-                    : "Submit the remaining practical work"}
+                    : awaitingReview
+                      ? "Practical work is awaiting instructor review"
+                      : "Complete the required practical work"}
                 </p>
               )}
               <div className="staff-actions">
@@ -386,7 +397,7 @@ function LessonScreen({ detail, id }: { detail: Detail; id: number }) {
                     : "Assignment"}{" "}
                   · {task.title}
                 </summary>
-                <LessonTask task={task} />
+                <AssignmentWork id={task.id} />
               </details>
             ))}
             <details className="learning-disclosure">

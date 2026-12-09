@@ -147,7 +147,7 @@ export function AccountSettings() {
               ))}
             </nav>
           )}
-          <section className="form-card">
+          <section id="profile" className="form-card">
             <h2>Your profile</h2>
             <form className="marketing-form" onSubmit={profile}>
               <Field
@@ -251,7 +251,7 @@ export function AccountSettings() {
               </form>
             </section>
           )}
-          <section className="form-card content-stack">
+          <section id="security" className="form-card content-stack">
             <h2>Account security</h2>
             {securityMessage && <p>{securityMessage}</p>}
             {sessions && (

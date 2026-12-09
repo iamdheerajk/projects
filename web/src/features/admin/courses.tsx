@@ -33,7 +33,11 @@ type Lesson = Row & {
   body: string | null;
   video_asset_id: number | null;
   lesson_resources: Row[];
-  assignments: (Row & { kind: string; instructions: string })[];
+  assignments: (Row & {
+    kind: string;
+    instructions: string;
+    due_at?: string | null;
+  })[];
   quizzes: Quiz[];
 };
 type Module = Row & { lessons: Lesson[] };
@@ -635,6 +639,13 @@ function AssignmentFields({
         <option value="assignment">Assignment</option>
         <option value="practical">Practical task</option>
       </Dropdown>
+      <Field
+        id={`assessment-due-${id}`}
+        name="due_at"
+        label="Deadline (UTC, optional)"
+        type="datetime-local"
+        defaultValue={assignment?.due_at?.replace(" ", "T").slice(0, 16) ?? ""}
+      />
       <TextArea
         name="instructions"
         label="Instructions"

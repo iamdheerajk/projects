@@ -176,6 +176,12 @@ function Mutation({
           {row?.instructions && (
             <p className="whitespace-pre-wrap">{row.instructions}</p>
           )}
+          {row?.response && (
+            <div>
+              <strong>Learner submission</strong>
+              <p className="whitespace-pre-wrap">{row.response}</p>
+            </div>
+          )}
           <Field
             id={`${id}-score`}
             name="score"

@@ -193,10 +193,14 @@ class CourseEditorController
     {
         $fields = $request->validate([
             'lesson_id' => ['required', 'integer'], 'assignment_id' => ['nullable', 'integer'], 'title' => ['required', 'string', 'max:180'],
+            'due_at' => ['nullable', 'date_format:Y-m-d\TH:i'],
             'instructions' => ['required', 'string', 'max:12000'], 'kind' => ['required', Rule::in(['assignment', 'practical'])],
         ]);
         $this->requireLesson($course, $fields['lesson_id']);
         $values = collect($fields)->except('assignment_id')->all();
+        if (isset($values['due_at'])) {
+            $values['due_at'] = str_replace('T', ' ', $values['due_at']).':00';
+        }
         if ($fields['assignment_id'] ?? null) {
             $query = DB::table('assignments')->where('lesson_id', $fields['lesson_id'])->where('id', $fields['assignment_id']);
             abort_unless($query->exists(), 404);

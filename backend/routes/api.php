@@ -10,6 +10,9 @@ use App\Http\Controllers\Api\V1\MarketingController;
 use App\Http\Controllers\Api\V1\PlatformController;
 use App\Http\Controllers\Api\V1\PublicCourseController;
 use App\Http\Controllers\Api\V1\RecoveryController;
+use App\Http\Controllers\Api\V1\Student\CatalogueController;
+use App\Http\Controllers\Api\V1\Student\StudyController;
+use App\Http\Controllers\Api\V1\Student\WorkspaceController;
 use App\Http\Middleware\CheckCredentialEpoch;
 use App\Http\Middleware\RequireVerifiedEmail;
 use Illuminate\Support\Facades\Route;
@@ -60,6 +63,25 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/videos', [OperationsController::class, 'uploadVideo']);
             Route::get('/videos/{video}', [OperationsController::class, 'previewVideo'])->whereNumber('video');
         });
+    });
+
+    Route::prefix('student')->middleware(['web', 'auth:web', CheckCredentialEpoch::class, RequireVerifiedEmail::class, 'can:onboarding.manage-own', 'throttle:120,1,student'])->group(function (): void {
+        Route::get('/dashboard', [WorkspaceController::class, 'dashboard']);
+        Route::get('/catalogue', [CatalogueController::class, 'index']);
+        Route::get('/catalogue/{slug}', [CatalogueController::class, 'show']);
+        Route::post('/catalogue/{slug}/enroll', [CatalogueController::class, 'enroll']);
+        Route::post('/catalogue/{slug}/purchase-interest', [CatalogueController::class, 'purchaseInterest'])->middleware('throttle:10,1,student-purchase');
+        Route::get('/library', [StudyController::class, 'library']);
+        Route::get('/lessons/{lesson}', [StudyController::class, 'lesson'])->whereNumber('lesson');
+        Route::post('/lessons/{lesson}/start', [StudyController::class, 'start'])->whereNumber('lesson');
+        Route::post('/lessons/{lesson}/progress', [StudyController::class, 'save'])->whereNumber('lesson');
+        Route::get('/lessons/{lesson}/resources/{resource}', [StudyController::class, 'resource'])->whereNumber(['lesson', 'resource']);
+        Route::get('/lessons/{lesson}/video', [StudyController::class, 'video'])->whereNumber('lesson');
+        Route::get('/panels/{panel}', [WorkspaceController::class, 'panel']);
+        Route::post('/assignments/{assignment}/submit', [WorkspaceController::class, 'submit'])->whereNumber('assignment');
+        Route::post('/notifications/{notification}/read', [WorkspaceController::class, 'readNotification'])->whereNumber('notification');
+        Route::get('/focus', [WorkspaceController::class, 'focus']);
+        Route::post('/focus', [WorkspaceController::class, 'focusChange']);
     });
 
     Route::prefix('account')->middleware(['web', CheckCredentialEpoch::class])->group(function (): void {

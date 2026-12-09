@@ -1,12 +1,17 @@
 "use client";
 
 import { Card } from "@/components/ui/data";
-import { useStaffRead } from "@/features/admin/shared";
+import { useQuery } from "@tanstack/react-query";
+import { staffRead } from "@/features/marketing/services/public-api";
 
 export function StudentAnnouncements() {
-  const { data, error } = useStaffRead<
-    { id: number; title: string; body: string }[]
-  >("/account/announcements");
+  const { data, error } = useQuery({
+    queryKey: ["student", "announcements"],
+    queryFn: () =>
+      staffRead<{ id: number; title: string; body: string }[]>(
+        "/account/announcements",
+      ),
+  });
   if (!data?.length && !error) return null;
   return (
     <Card className="content-stack">

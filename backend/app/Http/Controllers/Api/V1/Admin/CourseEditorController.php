@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Models\Course;
 use App\Models\User;
 use App\Services\AdminAudit;
+use App\Services\Video\Playback;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -43,7 +44,7 @@ class CourseEditorController
                     ->whereColumn('user_roles.user_id', 'users.id')->where('roles.slug', 'instructor')
                     ->where(fn ($valid) => $valid->whereNull('expires_at')->orWhere('expires_at', '>', now())))
                 ->orderBy('name')->limit(500)->get(['id', 'name']),
-            'videos' => DB::table('video_assets')->where('status', 'ready')->orderByDesc('id')->limit(500)->get(['id', 'storage_key']),
+            'videos' => DB::table('video_assets')->where('status', 'ready')->orderByDesc('id')->limit(500)->get(['id', 'original_name']),
         ]);
     }
 
@@ -333,11 +334,21 @@ class CourseEditorController
     {
         Gate::authorize('update', $course);
         $this->requireLesson($course, $lesson);
-        $asset = DB::table('video_assets')->where('status', 'ready')
+        $asset = DB::table('video_assets')->where('status', 'ready')->where('delivery', 'local')
             ->find(DB::table('lessons')->where('id', $lesson)->value('video_asset_id'));
         abort_unless($asset && str_starts_with($asset->storage_key, 'course-videos/') && Storage::disk('local')->exists($asset->storage_key), 404);
 
         return Storage::disk('local')->download($asset->storage_key, null, ['Cache-Control' => 'no-store', 'X-Content-Type-Options' => 'nosniff']);
+    }
+
+    public function playback(Course $course, int $lesson, Playback $playback): JsonResponse
+    {
+        Gate::authorize('update', $course);
+        $this->requireLesson($course, $lesson);
+        $asset = DB::table('video_assets')->find(DB::table('lessons')->where('id', $lesson)->value('video_asset_id'));
+        abort_unless($asset, 404);
+
+        return $this->result($playback->source($asset, url('/api/v1/editor/courses/'.$course->id.'/lessons/'.$lesson.'/video')));
     }
 
     private function requireModule(Course $course, int $module): void

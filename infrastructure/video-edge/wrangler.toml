@@ -1,0 +1,16 @@
+name = "f5-academy-video"
+main = "worker.mjs"
+compatibility_date = "2026-07-01"
+workers_dev = false
+preview_urls = false
+
+# Replace the example domain and bucket per environment before deployment.
+routes = [{ pattern = "video.example.com", custom_domain = true }]
+
+[vars]
+ALLOWED_ORIGINS = "https://academy.example.com"
+VIDEO_REQUEST_LOG = "false"
+
+[[r2_buckets]]
+binding = "VIDEO_BUCKET"
+bucket_name = "f5-video-private"

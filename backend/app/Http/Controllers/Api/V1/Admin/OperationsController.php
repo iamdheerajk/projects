@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Models\User;
 use App\Services\AdminAudit;
 use App\Services\EntitlementLedger;
+use App\Services\Video\Objects;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,7 @@ class OperationsController
         'announcements' => ['announcements', ['id', 'title', 'body', 'published_at', 'expires_at']],
         'assessments' => ['submissions', ['id', 'assignment_id', 'enrollment_id', 'attempt_number', 'status', 'submitted_at', 'response']],
         'certificates' => ['certificates', ['id', 'user_id', 'course_id', 'serial', 'issued_at', 'revoked_at']],
-        'video-assets' => ['video_assets', ['id', 'storage_key', 'duration_seconds', 'status']],
+        'video-assets' => ['video_assets', ['id', 'original_name', 'duration_seconds', 'status', 'delivery', 'attempts', 'processing_error']],
         'settings' => ['application_settings', ['id', 'key', 'value', 'updated_at']],
         'categories' => ['categories', ['id', 'name', 'slug']],
         'skills' => ['skills', ['id', 'name', 'slug']],
@@ -71,6 +72,7 @@ class OperationsController
 
     public function uploadVideo(Request $request, AdminAudit $audit): JsonResponse
     {
+        abort_if(app(Objects::class)->enabled(), 410, 'Use direct video uploads.');
         $fields = $request->validate([
             'file' => ['required', 'file', 'mimes:mp4,webm', 'max:102400'],
             'duration_seconds' => ['nullable', 'integer', 'between:1,86400'],
@@ -94,7 +96,7 @@ class OperationsController
 
     public function previewVideo(int $video)
     {
-        $row = DB::table('video_assets')->where('status', 'ready')->find($video);
+        $row = DB::table('video_assets')->where('status', 'ready')->where('delivery', 'local')->find($video);
         abort_unless($row && str_starts_with($row->storage_key, 'course-videos/') && Storage::disk('local')->exists($row->storage_key), 404);
 
         return Storage::disk('local')->download($row->storage_key, null, ['Cache-Control' => 'no-store', 'X-Content-Type-Options' => 'nosniff']);

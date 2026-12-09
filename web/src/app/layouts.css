@@ -543,3 +543,11 @@ a.path-row:hover strong {
     overflow-y: auto;
   }
 }
+
+.video-player video {
+  width: 100%;
+  max-height: 65vh;
+  background: #111827;
+  border-radius: var(--radius-md);
+  aspect-ratio: 16 / 9;
+}

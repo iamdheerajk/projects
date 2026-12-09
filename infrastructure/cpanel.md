@@ -21,3 +21,11 @@ Static export supports build-time rendering and browser API calls. Next.js runti
 3. Point the API subdomain at `backend/public`. Back up the target database before applying migrations with `php artisan migrate --force`. Refresh configuration and route caches with `php artisan config:cache` and `php artisan route:cache`.
 4. Seed the initial course catalogue with `php artisan db:seed --class=PublicCourseSeeder --force` if needed. Build with the deployed API origin in `NEXT_PUBLIC_API_BASE_URL` and the frontend origin in `NEXT_PUBLIC_SITE_URL`. Set `SITE_INDEXABLE=false` for staging. Publish the contents of `web/out/` to the frontend root.
 5. Verify the health response, database migration status and **API connected** on the deployed web domain’s `/admin/` page. Apply the process in staging before releasing to production.
+
+## Adaptive video
+
+cPanel hosts the static frontend and Laravel authorization API. R2 stores the
+media, the Cloudflare Worker delivers authorized HLS, and a workstation or
+dedicated server runs FFmpeg. Keep `VIDEO_WORKER_ENABLED=false` on cPanel and
+configure the same-site frontend and API, browser upload CORS, and playback
+hostname as described in the [video operating guide](../video-pipeline/README.md).

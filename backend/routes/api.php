@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AccountWorkspaceController;
 use App\Http\Controllers\Api\V1\Admin\AdminController;
 use App\Http\Controllers\Api\V1\Admin\CourseEditorController;
 use App\Http\Controllers\Api\V1\Admin\OperationsController;
+use App\Http\Controllers\Api\V1\Admin\VideoController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MarketingController;
 use App\Http\Controllers\Api\V1\PlatformController;
@@ -51,6 +52,7 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/{course}', [CourseEditorController::class, 'update'])->whereNumber('course');
             Route::post('/{course}/resources', [CourseEditorController::class, 'uploadResource'])->whereNumber('course');
             Route::get('/{course}/lessons/{lesson}/video', [CourseEditorController::class, 'previewVideo'])->whereNumber(['course', 'lesson']);
+            Route::get('/{course}/lessons/{lesson}/playback', [CourseEditorController::class, 'playback'])->whereNumber(['course', 'lesson']);
             Route::get('/{course}/resources/{resource}', [CourseEditorController::class, 'download'])->whereNumber(['course', 'resource']);
         });
         Route::prefix('admin')->middleware('can:portal.admin')->group(function (): void {
@@ -61,6 +63,10 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/records/{resource}', [OperationsController::class, 'index']);
             Route::post('/records/{resource}', [OperationsController::class, 'change']);
             Route::post('/videos', [OperationsController::class, 'uploadVideo']);
+            Route::post('/video-uploads', [VideoController::class, 'initiate'])->middleware('throttle:12,1,video-uploads');
+            Route::post('/video-uploads/{video}/complete', [VideoController::class, 'complete'])->whereNumber('video');
+            Route::post('/video-uploads/{video}/change', [VideoController::class, 'change'])->whereNumber('video');
+            Route::get('/videos/{video}/playback', [VideoController::class, 'playback'])->whereNumber('video');
             Route::get('/videos/{video}', [OperationsController::class, 'previewVideo'])->whereNumber('video');
         });
     });
@@ -77,6 +83,9 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/lessons/{lesson}/progress', [StudyController::class, 'save'])->whereNumber('lesson');
         Route::get('/lessons/{lesson}/resources/{resource}', [StudyController::class, 'resource'])->whereNumber(['lesson', 'resource']);
         Route::get('/lessons/{lesson}/video', [StudyController::class, 'video'])->whereNumber('lesson');
+        Route::get('/lessons/{lesson}/playback', [StudyController::class, 'playback'])->whereNumber('lesson');
+        Route::post('/lessons/{lesson}/playback-samples', [StudyController::class, 'playbackSample'])->whereNumber('lesson')
+            ->middleware('throttle:30,1,playback-metrics');
         Route::get('/panels/{panel}', [WorkspaceController::class, 'panel']);
         Route::post('/assignments/{assignment}/submit', [WorkspaceController::class, 'submit'])->whereNumber('assignment');
         Route::post('/notifications/{notification}/read', [WorkspaceController::class, 'readNotification'])->whereNumber('notification');

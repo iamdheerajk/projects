@@ -49,7 +49,7 @@ class PlatformController
         $token = DB::transaction(function () use ($authenticated, $input) {
             $user = User::query()->lockForUpdate()->findOrFail($authenticated->id);
             abort_unless($user->credential_epoch === $authenticated->credential_epoch, 401);
-            abort_unless($user->hasVerifiedEmail(), 403);
+            abort_unless($user->hasVerifiedEmail() && ! $user->suspended_at, 403);
 
             $token = $user->createToken($input['device_name'], ['profile:read'], now()->addDays(30));
             app(AuthAudit::class)->record($user, 'auth.mobile_token_issued');

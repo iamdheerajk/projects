@@ -1,7 +1,14 @@
 import { cache } from "react";
 import snapshot from "../../../../../backend/resources/marketing/courses.json";
 
-export type Course = (typeof snapshot)[number];
+export type Course = (typeof snapshot)[number] & {
+  thumbnail_url?: string | null;
+  duration_minutes?: number | null;
+  price?: string;
+  currency?: string;
+  access_days?: number | null;
+  certificate_eligible?: boolean;
+};
 
 function isCourse(value: unknown): value is Course {
   if (!value || typeof value !== "object") return false;
@@ -57,6 +64,11 @@ export const getCourses = cache(async (): Promise<Course[]> => {
     } catch {
       // A static catalogue build can run with the repository snapshot when the API is unavailable.
     }
+  }
+  if (process.env.COURSE_API_REQUIRED === "true") {
+    throw new Error(
+      "The published course catalogue could not be loaded from Laravel.",
+    );
   }
   return snapshot;
 });

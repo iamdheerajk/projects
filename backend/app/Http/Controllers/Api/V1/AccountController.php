@@ -61,6 +61,7 @@ class AccountController extends Controller
             'password' => $this->passwordRules(),
         ]);
         $credentials['email'] = Str::lower($credentials['email']);
+        $credentials['suspended_at'] = null;
 
         if (! Auth::attempt($credentials)) {
             return $this->result(['authenticated' => false], 401);

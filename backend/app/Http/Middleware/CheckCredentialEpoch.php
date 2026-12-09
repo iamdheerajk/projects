@@ -11,7 +11,8 @@ class CheckCredentialEpoch
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user() && (int) $request->session()->get('credential_epoch', 0) !== (int) $request->user()->credential_epoch) {
+        if ($request->user() && ($request->user()->suspended_at ||
+            (int) $request->session()->get('credential_epoch', 0) !== (int) $request->user()->credential_epoch)) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

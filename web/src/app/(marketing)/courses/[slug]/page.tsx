@@ -114,6 +114,34 @@ export default async function CoursePage({ params }: Props) {
           <p>
             Request an update about availability. This doesn’t reserve a place.
           </p>
+          {course.thumbnail_url &&
+            /^https?:\/\//.test(course.thumbnail_url) && (
+              <p>
+                <a
+                  className="text-link"
+                  href={course.thumbnail_url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  View course thumbnail
+                </a>
+              </p>
+            )}
+          {course.duration_minutes && (
+            <p>Estimated study time: {course.duration_minutes} minutes.</p>
+          )}
+          {course.price && course.currency && (
+            <p>
+              Listed price: {course.currency} {course.price}. Request
+              availability below.
+            </p>
+          )}
+          {course.access_days && (
+            <p>Access duration: {course.access_days} days.</p>
+          )}
+          {course.certificate_eligible && (
+            <p>Certificate eligible on completion.</p>
+          )}
           <MarketingForm kind="course" course={course.slug} />
           <ShareCourse slug={course.slug} title={course.title} />
         </aside>

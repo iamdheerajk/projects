@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AccountWorkspaceController;
+use App\Http\Controllers\Api\V1\Admin\AdminController;
+use App\Http\Controllers\Api\V1\Admin\CourseEditorController;
+use App\Http\Controllers\Api\V1\Admin\OperationsController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MarketingController;
 use App\Http\Controllers\Api\V1\PlatformController;
@@ -36,6 +39,29 @@ Route::prefix('v1')->group(function (): void {
     Route::post('/auth/forgot-password', [RecoveryController::class, 'forgot'])->middleware('throttle:5,1,recovery');
     Route::post('/auth/reset-password', [RecoveryController::class, 'reset'])->middleware('throttle:6,1,reset');
 
+    Route::middleware(['web', 'auth:web', CheckCredentialEpoch::class, RequireVerifiedEmail::class, 'throttle:120,1,staff'])->group(function (): void {
+        Route::prefix('editor/courses')->group(function (): void {
+            Route::get('/', [CourseEditorController::class, 'index']);
+            Route::post('/', [CourseEditorController::class, 'create']);
+            Route::get('/lookups', [CourseEditorController::class, 'lookups']);
+            Route::get('/{course}', [CourseEditorController::class, 'show'])->whereNumber('course');
+            Route::post('/{course}', [CourseEditorController::class, 'update'])->whereNumber('course');
+            Route::post('/{course}/resources', [CourseEditorController::class, 'uploadResource'])->whereNumber('course');
+            Route::get('/{course}/lessons/{lesson}/video', [CourseEditorController::class, 'previewVideo'])->whereNumber(['course', 'lesson']);
+            Route::get('/{course}/resources/{resource}', [CourseEditorController::class, 'download'])->whereNumber(['course', 'resource']);
+        });
+        Route::prefix('admin')->middleware('can:portal.admin')->group(function (): void {
+            Route::get('/dashboard', [AdminController::class, 'dashboard']);
+            Route::get('/users', [AdminController::class, 'users']);
+            Route::get('/users/{user}', [AdminController::class, 'user'])->whereNumber('user');
+            Route::post('/users/{user}', [AdminController::class, 'updateUser'])->whereNumber('user');
+            Route::get('/records/{resource}', [OperationsController::class, 'index']);
+            Route::post('/records/{resource}', [OperationsController::class, 'change']);
+            Route::post('/videos', [OperationsController::class, 'uploadVideo']);
+            Route::get('/videos/{video}', [OperationsController::class, 'previewVideo'])->whereNumber('video');
+        });
+    });
+
     Route::prefix('account')->middleware(['web', CheckCredentialEpoch::class])->group(function (): void {
         Route::get('/csrf', [AccountController::class, 'csrf'])->middleware('throttle:30,1,csrf');
         Route::get('/', [AccountController::class, 'show'])->middleware('throttle:60,1,account');
@@ -45,6 +71,7 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/verify/resend', [RecoveryController::class, 'resend'])->middleware(['auth:web', 'throttle:3,1,resend']);
         Route::middleware(['auth:web', RequireVerifiedEmail::class, 'throttle:60,1,account-workspace'])->group(function (): void {
             Route::get('/access/{portal}', [AccountWorkspaceController::class, 'access']);
+            Route::get('/announcements', [AccountWorkspaceController::class, 'announcements']);
             Route::get('/settings', [AccountWorkspaceController::class, 'settings']);
             Route::post('/profile', [AccountWorkspaceController::class, 'profile']);
             Route::post('/onboarding', [AccountWorkspaceController::class, 'onboarding']);

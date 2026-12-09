@@ -204,9 +204,11 @@ export function AccountForm({ mode }: { mode: "login" | "register" }) {
     setPending(true);
     setError("");
     try {
-      await submitAccount(mode, fields);
+      const result = await submitAccount(mode, fields);
       if (register) emitConversion("registration_completed");
-      router.push("/student/");
+      router.push(
+        !register && result.verified ? "/account/" : "/verify-email/",
+      );
     } catch (failure) {
       setError(errorMessage(failure, !register));
       setPending(false);
@@ -309,7 +311,10 @@ export function AccountStatus() {
   return (
     <div className="account-status">
       <span>
-        Signed in as <strong>{account}</strong>
+        Signed in as <strong>{account}</strong> ·{" "}
+        <Link href="/account/" className="text-link">
+          Account settings
+        </Link>
       </span>
       <Button variant="secondary" disabled={signingOut} onClick={signOut}>
         Sign out

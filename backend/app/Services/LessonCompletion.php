@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\Assessment\AssignmentEvidence;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -19,15 +20,14 @@ final class LessonCompletion
         $duration = $this->durationMs($asset);
         $intervals = $this->intervals($lesson, $progress);
         $watched = array_sum(array_map(fn ($range) => $range[1] - $range[0], $intervals));
-        $quizzes = DB::table('quizzes')->where('lesson_id', $lesson->id)->select(['id', 'title'])
+        $quizzes = DB::table('quizzes')->where('lesson_id', $lesson->id)->select(['id', 'title', 'pass_score'])
             ->addSelect(['best_score' => DB::table('quiz_attempts')->whereColumn('quiz_id', 'quizzes.id')
                 ->where('enrollment_id', $enrollment->id)->selectRaw('MAX(score)')])->orderBy('id')->get();
         $tasks = DB::table('assignments')->where('assignments.lesson_id', $lesson->id)
-            ->leftJoin('submissions', fn ($join) => $join->on('submissions.assignment_id', '=', 'assignments.id')
-                ->where('submissions.enrollment_id', $enrollment->id)->where('submissions.attempt_number', 1))
+            ->leftJoin('submissions', fn ($join) => AssignmentEvidence::latest($join, (string) (int) $enrollment->id))
             ->orderBy('assignments.id')->get(['assignments.id', 'assignments.title', 'assignments.kind',
-                'assignments.instructions', 'assignments.due_at', 'submissions.status as submission_status'])
-            ->map(fn ($task) => (array) $task + ['submission_open' => ! $task->due_at || Carbon::parse($task->due_at)->isFuture()]);
+                'assignments.instructions', 'assignments.due_at', 'assignments.approval_required', 'submissions.status as submission_status'])
+            ->map(fn ($task) => (array) $task + ['submission_open' => $task->submission_status === 'revision_requested' || ! $task->due_at || Carbon::parse($task->due_at)->isFuture()]);
         $videoPercent = $duration ? min(100, intdiv($watched * 100, $duration)) : 0;
 
         return [
@@ -35,8 +35,8 @@ final class LessonCompletion
             'video_percent' => $videoPercent, 'required_video_percent' => self::VIDEO_PERCENT,
             'duration_seconds' => intdiv($duration + 999, 1000), 'pass_score' => self::PASS_SCORE,
             'quizzes' => $quizzes, 'tasks' => $tasks,
-            'checks_done' => $quizzes->every(fn ($quiz) => (int) $quiz->best_score >= self::PASS_SCORE),
-            'tasks_done' => $tasks->every(fn ($task) => in_array($task['submission_status'], ['submitted', 'pending_review', 'reviewed'], true)),
+            'checks_done' => $quizzes->every(fn ($quiz) => (int) $quiz->best_score >= (int) $quiz->pass_score),
+            'tasks_done' => $tasks->every(fn ($task) => in_array($task['submission_status'], $task['approval_required'] ? ['approved', 'graded'] : ['submitted', 'pending', 'pending_review', 'under_review', 'reviewed', 'approved', 'graded'], true)),
         ];
     }
 

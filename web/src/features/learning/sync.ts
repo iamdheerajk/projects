@@ -27,6 +27,7 @@ export type Completion = {
     instructions: string;
     due_at: string | null;
     submission_status: string | null;
+    approval_required: boolean | number;
     submission_open: boolean;
   }[];
   checks_done: boolean;

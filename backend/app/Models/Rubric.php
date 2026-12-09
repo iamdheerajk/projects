@@ -11,7 +11,7 @@ class Rubric extends Model
 
     public function rubricCriteria(): HasMany
     {
-        return $this->hasMany(RubricCriterion::class, 'rubric_id');
+        return $this->hasMany(RubricCriterion::class, 'rubric_id')->orderBy('position');
     }
 
     public function assignments(): HasMany

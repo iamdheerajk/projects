@@ -6,6 +6,10 @@ use App\Http\Controllers\Api\V1\Admin\AdminController;
 use App\Http\Controllers\Api\V1\Admin\CourseEditorController;
 use App\Http\Controllers\Api\V1\Admin\OperationsController;
 use App\Http\Controllers\Api\V1\Admin\VideoController;
+use App\Http\Controllers\Api\V1\Assessment\AssignmentController;
+use App\Http\Controllers\Api\V1\Assessment\QuizController;
+use App\Http\Controllers\Api\V1\Assessment\ReviewController;
+use App\Http\Controllers\Api\V1\Assessment\SkillsController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\LessonSupportController;
 use App\Http\Controllers\Api\V1\MarketingController;
@@ -47,6 +51,14 @@ Route::prefix('v1')->group(function (): void {
     Route::post('/auth/reset-password', [RecoveryController::class, 'reset'])->middleware('throttle:6,1,reset');
 
     Route::middleware(['web', 'auth:web', CheckCredentialEpoch::class, RequireVerifiedEmail::class, 'throttle:120,1,staff'])->group(function (): void {
+        Route::prefix('reviews')->group(function (): void {
+            Route::get('/', [ReviewController::class, 'queue']);
+            Route::get('/assignments/{submission}', [ReviewController::class, 'assignment'])->whereNumber('submission');
+            Route::post('/assignments/{submission}', [ReviewController::class, 'reviewAssignment'])->whereNumber('submission');
+            Route::get('/assignments/{submission}/files/{file}', [ReviewController::class, 'file'])->whereNumber(['submission', 'file']);
+            Route::get('/quizzes/{attempt}', [ReviewController::class, 'quiz'])->whereNumber('attempt');
+            Route::post('/quizzes/{attempt}', [ReviewController::class, 'reviewQuiz'])->whereNumber('attempt');
+        });
         Route::get('/mentor/tickets', [LessonSupportController::class, 'inbox']);
         Route::post('/mentor/tickets/{ticket}/reply', [LessonSupportController::class, 'reply'])->whereNumber('ticket');
         Route::prefix('editor/courses')->group(function (): void {
@@ -62,6 +74,9 @@ Route::prefix('v1')->group(function (): void {
         });
         Route::prefix('admin')->middleware('can:portal.admin')->group(function (): void {
             Route::get('/dashboard', [AdminController::class, 'dashboard']);
+            Route::get('/project-skill-tags', [SkillsController::class, 'projects']);
+            Route::get('/project-skill-tags/options', [SkillsController::class, 'options']);
+            Route::post('/project-skill-tags/{project}', [SkillsController::class, 'tag'])->whereNumber('project');
             Route::get('/users', [AdminController::class, 'users']);
             Route::get('/users/{user}', [AdminController::class, 'user'])->whereNumber('user');
             Route::post('/users/{user}', [AdminController::class, 'updateUser'])->whereNumber('user');
@@ -93,11 +108,21 @@ Route::prefix('v1')->group(function (): void {
             ->middleware('throttle:30,1,playback-metrics');
         Route::get('/lessons/{lesson}/notes', [LessonWorkController::class, 'notes'])->whereNumber('lesson');
         Route::post('/lessons/{lesson}/notes', [LessonWorkController::class, 'saveNotes'])->whereNumber('lesson');
-        Route::get('/lessons/{lesson}/quizzes/{quiz}', [LessonWorkController::class, 'quiz'])->whereNumber(['lesson', 'quiz']);
-        Route::post('/lessons/{lesson}/quizzes/{quiz}', [LessonWorkController::class, 'grade'])->whereNumber(['lesson', 'quiz'])->middleware('throttle:12,1,quiz');
+        Route::get('/lessons/{lesson}/quizzes/{quiz}', [QuizController::class, 'show'])->whereNumber(['lesson', 'quiz']);
+        Route::post('/lessons/{lesson}/quizzes/{quiz}', [QuizController::class, 'legacyGrade'])->whereNumber(['lesson', 'quiz'])->middleware('throttle:12,1,quiz');
+        Route::post('/lessons/{lesson}/quizzes/{quiz}/attempts', [QuizController::class, 'start'])->whereNumber(['lesson', 'quiz'])->middleware('throttle:12,1,quiz-start');
+        Route::get('/lessons/{lesson}/quizzes/{quiz}/attempts/{attempt}', [QuizController::class, 'result'])->whereNumber(['lesson', 'quiz', 'attempt']);
+        Route::post('/lessons/{lesson}/quizzes/{quiz}/attempts/{attempt}', [QuizController::class, 'update'])->whereNumber(['lesson', 'quiz', 'attempt']);
         Route::get('/lessons/{lesson}/support', [LessonSupportController::class, 'student'])->whereNumber('lesson');
         Route::post('/lessons/{lesson}/support', [LessonSupportController::class, 'ask'])->whereNumber('lesson')->middleware('throttle:6,1,lesson-support');
         Route::get('/panels/{panel}', [WorkspaceController::class, 'panel']);
+        Route::get('/skills/options', [SkillsController::class, 'options']);
+        Route::post('/skills/self-declare', [SkillsController::class, 'declare']);
+        Route::get('/assignments/{assignment}', [AssignmentController::class, 'show'])->whereNumber('assignment');
+        Route::post('/assignments/{assignment}', [AssignmentController::class, 'change'])->whereNumber('assignment');
+        Route::post('/assignments/{assignment}/files', [AssignmentController::class, 'upload'])->whereNumber('assignment')->middleware('throttle:15,1,assessment-upload');
+        Route::post('/assignments/{assignment}/files/{file}/remove', [AssignmentController::class, 'remove'])->whereNumber(['assignment', 'file']);
+        Route::get('/assignments/{assignment}/submissions/{submission}/files/{file}', [AssignmentController::class, 'download'])->whereNumber(['assignment', 'submission', 'file']);
         Route::post('/assignments/{assignment}/submit', [WorkspaceController::class, 'submit'])->whereNumber('assignment');
         Route::post('/notifications/{notification}/read', [WorkspaceController::class, 'readNotification'])->whereNumber('notification');
         Route::get('/focus', [FocusController::class, 'show']);

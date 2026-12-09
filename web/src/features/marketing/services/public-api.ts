@@ -83,10 +83,15 @@ export function staffRead<T>(path: string) {
 export async function staffWrite<T>(
   path: string,
   values: Record<string, unknown> | FormData,
+  csrfToken?: string,
 ) {
-  const { token } = await request<{ token: string }>("/account/csrf", {
-    credentials: "include",
-  });
+  const token =
+    csrfToken ??
+    (
+      await request<{ token: string }>("/account/csrf", {
+        credentials: "include",
+      })
+    ).token;
   const multipart = values instanceof FormData;
   return request<T>(path, {
     credentials: "include",

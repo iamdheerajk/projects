@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Models\Course;
 use App\Models\User;
 use App\Services\AdminAudit;
+use App\Services\Assessment\QuizDefinition;
 use App\Services\Video\Playback;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -39,6 +40,7 @@ class CourseEditorController
         return $this->result([
             'categories' => DB::table('categories')->orderBy('name')->limit(500)->get(['id', 'name']),
             'skills' => DB::table('skills')->orderBy('name')->limit(500)->get(['id', 'name']),
+            'projects' => DB::table('projects')->whereIn('status', ['published', 'open'])->orderBy('title')->limit(200)->get(['id', 'title as name']),
             'instructors' => DB::table('users')->whereNotNull('email_verified_at')->whereNull('suspended_at')
                 ->whereExists(fn ($q) => $q->from('user_roles')->join('roles', 'roles.id', '=', 'user_roles.role_id')
                     ->whereColumn('user_roles.user_id', 'users.id')->where('roles.slug', 'instructor')
@@ -75,7 +77,8 @@ class CourseEditorController
         $course->load([
             'courseCategories', 'courseInstructors', 'modules' => fn ($q) => $q->orderBy('position'),
             'modules.lessons' => fn ($q) => $q->orderBy('position'),
-            'modules.lessons.lessonResources', 'modules.lessons.assignments',
+            'modules.lessons.lessonResources', 'modules.lessons.assignments' => fn ($q) => $q->withExists('submissions'),
+            'modules.lessons.assignments.rubric.rubricCriteria', 'modules.lessons.assignments.skills:id,name',
             'modules.lessons.quizzes.questions.questionOptions' => fn ($q) => $q->orderBy('position'),
         ]);
         $data = $course->toArray();
@@ -196,18 +199,47 @@ class CourseEditorController
             'lesson_id' => ['required', 'integer'], 'assignment_id' => ['nullable', 'integer'], 'title' => ['required', 'string', 'max:180'],
             'due_at' => ['nullable', 'date_format:Y-m-d\TH:i'],
             'instructions' => ['required', 'string', 'max:12000'], 'kind' => ['required', Rule::in(['assignment', 'practical'])],
+            'approval_required' => ['sometimes', 'boolean'], 'code_language' => ['nullable', Rule::in(['html', 'css', 'javascript', 'typescript', 'python', 'php', 'sql', 'text'])],
+            'starter_code' => ['nullable', 'string', 'max:30000'],
+            'skill_ids' => ['sometimes', 'array', 'list', 'max:20'], 'skill_ids.*' => ['required', 'integer', 'distinct', 'exists:skills,id'],
+            'project_id' => ['nullable', 'integer', Rule::exists('projects', 'id')->whereIn('status', ['published', 'open'])],
+            'rubric' => ['sometimes', 'array', 'list', 'max:12'],
+            'rubric.*' => ['array:name,max_score'], 'rubric.*.name' => ['required', 'string', 'max:180', 'distinct'],
+            'rubric.*.max_score' => ['required', 'integer', 'between:1,100'],
         ]);
         $this->requireLesson($course, $fields['lesson_id']);
-        $values = collect($fields)->except('assignment_id')->all();
+        $values = collect($fields)->except(['assignment_id', 'skill_ids', 'rubric'])->all();
         if (isset($values['due_at'])) {
             $values['due_at'] = str_replace('T', ' ', $values['due_at']).':00';
         }
-        if ($fields['assignment_id'] ?? null) {
-            $query = DB::table('assignments')->where('lesson_id', $fields['lesson_id'])->where('id', $fields['assignment_id']);
-            abort_unless($query->exists(), 404);
-            $query->update($values + ['updated_at' => now()]);
+        $id = $fields['assignment_id'] ?? null;
+        $current = $id ? DB::table('assignments')->where('lesson_id', $fields['lesson_id'])->where('id', $id)->lockForUpdate()->first() : null;
+        abort_if($id && ! $current, 404);
+        if ($current && DB::table('submissions')->where('assignment_id', $id)->exists()) {
+            abort_if(array_intersect(['skill_ids', 'rubric', 'code_language', 'starter_code', 'approval_required', 'project_id'], array_keys($fields)),
+                409, 'Evaluation settings are locked after a learner starts an assignment.');
+        }
+        if (array_key_exists('rubric', $fields)) {
+            $values['rubric_id'] = null;
+            if ($fields['rubric'] !== []) {
+                $rubric = $current?->rubric_id ?? $this->add('rubrics', ['title' => $fields['title']]);
+                DB::table('rubric_criteria')->where('rubric_id', $rubric)->delete();
+                foreach ($fields['rubric'] as $index => $criterion) {
+                    $this->add('rubric_criteria', $criterion + ['rubric_id' => $rubric, 'position' => $index + 1]);
+                }
+                $values['rubric_id'] = $rubric;
+            }
+        }
+        if ($current) {
+            DB::table('assignments')->where('id', $id)->update($values + ['updated_at' => now()]);
         } else {
-            $this->add('assignments', $values);
+            $id = $this->add('assignments', $values);
+        }
+        if (array_key_exists('skill_ids', $fields)) {
+            DB::table('assignment_skills')->where('assignment_id', $id)->delete();
+            foreach ($fields['skill_ids'] as $skill) {
+                DB::table('assignment_skills')->insert(['assignment_id' => $id, 'skill_id' => $skill]);
+            }
         }
     }
 
@@ -215,34 +247,26 @@ class CourseEditorController
     {
         $fields = $request->validate([
             'lesson_id' => ['required', 'integer'], 'quiz_id' => ['nullable', 'integer'], 'title' => ['required', 'string', 'max:180'],
+            'time_minutes' => ['nullable', 'integer', 'between:1,120'], 'attempt_limit' => ['nullable', 'integer', 'between:1,20'],
+            'pass_score' => ['nullable', 'integer', 'between:1,100'],
             'questions' => ['required', 'array', 'list', 'min:1', 'max:30'],
-            'questions.*' => ['array:prompt,options,correct'], 'questions.*.prompt' => ['required', 'string', 'max:1500'],
-            'questions.*.options' => ['required', 'array', 'list', 'between:2,6'], 'questions.*.options.*' => ['required', 'string', 'max:300'],
-            'questions.*.correct' => ['required', 'integer', 'between:0,5'],
+            'questions.*' => ['array:prompt,kind,options,correct,accepted_answers,explanation'],
+            'questions.*.prompt' => ['required', 'string', 'max:1500'],
+            'questions.*.kind' => ['sometimes', Rule::in(QuizDefinition::KINDS)],
+            'questions.*.options' => ['sometimes', 'array', 'list', 'max:6'],
+            'questions.*.options.*' => ['required', 'string', 'max:300'],
+            'questions.*.correct' => ['sometimes', function ($attribute, $value, $fail): void {
+                if ((! is_array($value) && ! is_int($value)) || (is_array($value) && (! array_is_list($value) || count($value) > 6))
+                    || collect((array) $value)->contains(fn ($index) => ! is_int($index) || $index < 0 || $index > 5)) {
+                    $fail('Select valid answer positions.');
+                }
+            }],
+            'questions.*.accepted_answers' => ['sometimes', 'array', 'list', 'max:10'],
+            'questions.*.accepted_answers.*' => ['required', 'string', 'max:300'],
+            'questions.*.explanation' => ['nullable', 'string', 'max:2000'],
         ]);
         $this->requireLesson($course, $fields['lesson_id']);
-        foreach ($fields['questions'] as $question) {
-            if (! array_key_exists($question['correct'], $question['options'])) {
-                throw ValidationException::withMessages(['questions' => 'Select an existing correct option for every question.']);
-            }
-        }
-        if ($fields['quiz_id'] ?? null) {
-            abort_unless(DB::table('quizzes')->where('lesson_id', $fields['lesson_id'])->where('id', $fields['quiz_id'])->lockForUpdate()->first(), 404);
-            abort_if(DB::table('quiz_attempts')->where('quiz_id', $fields['quiz_id'])->exists(), 409);
-            abort_unless($request->boolean('confirm'), 422);
-            $quiz = $fields['quiz_id'];
-            DB::table('question_options')->whereIn('question_id', DB::table('questions')->where('quiz_id', $quiz)->select('id'))->delete();
-            DB::table('questions')->where('quiz_id', $quiz)->delete();
-            DB::table('quizzes')->where('id', $quiz)->update(['title' => $fields['title'], 'updated_at' => now()]);
-        } else {
-            $quiz = $this->add('quizzes', ['lesson_id' => $fields['lesson_id'], 'title' => $fields['title']]);
-        }
-        foreach ($fields['questions'] as $position => $question) {
-            $id = $this->add('questions', ['quiz_id' => $quiz, 'prompt' => $question['prompt'], 'position' => $position + 1]);
-            foreach ($question['options'] as $index => $option) {
-                $this->add('question_options', ['question_id' => $id, 'body' => $option, 'position' => $index + 1, 'is_correct' => $index === (int) $question['correct']]);
-            }
-        }
+        app(QuizDefinition::class)->save($request, $fields['lesson_id'], $fields);
     }
 
     private function pricing(Request $request, Course $course, bool $admin): void

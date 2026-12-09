@@ -182,6 +182,11 @@ const spaces = {
     links: [
       { href: "#overview", label: "Overview", icon: LayoutDashboard },
       { href: "/instructor/courses/", label: "Course builder", icon: BookOpen },
+      {
+        href: "/instructor/reviews/",
+        label: "Assessment reviews",
+        icon: ClipboardCheck,
+      },
     ],
   },
   mentor: {
@@ -196,6 +201,12 @@ const spaces = {
       { href: "/admin/", label: "Overview", icon: LayoutDashboard },
       { href: "/admin/users/", label: "People", icon: GraduationCap },
       { href: "/admin/courses/", label: "Course builder", icon: BookOpen },
+      {
+        href: "/admin/reviews/",
+        label: "Assessment reviews",
+        icon: ClipboardCheck,
+      },
+      { href: "/admin/project-skills/", label: "Project skills", icon: Braces },
       { href: "/admin/operations/", label: "Operations", icon: ShieldCheck },
       { href: "/admin/mentor/", label: "Lesson support", icon: CircleHelp },
     ],

@@ -575,3 +575,24 @@ erDiagram
     users ||--o{ referrals : "referrer"
     users o|--o| referrals : "referred_user"
 ```
+
+## Course editorial fields
+
+```mermaid
+erDiagram
+    courses ||--o{ course_skills : "describes"
+    skills ||--o{ course_skills : "classifies"
+    courses {
+        bigint id PK
+        string slug UK
+        string status
+        decimal price
+        char currency
+        int access_days
+        bool certificate_eligible
+    }
+    users {
+        bigint id PK
+        timestamp suspended_at
+    }
+```

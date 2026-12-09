@@ -12,6 +12,15 @@ use Illuminate\Validation\Rule;
 
 class AccountWorkspaceController
 {
+    public function announcements(): JsonResponse
+    {
+        Gate::authorize('onboarding.manage-own');
+
+        return $this->result(DB::table('announcements')->whereNotNull('published_at')->where('published_at', '<=', now())
+            ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->orderByDesc('published_at')->orderByDesc('id')->limit(15)->get(['id', 'title', 'body', 'published_at'])->all());
+    }
+
     public function access(string $portal): JsonResponse
     {
         $permission = match ($portal) {

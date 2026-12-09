@@ -153,15 +153,17 @@ const spaces = {
     icon: PanelsTopLeft,
     links: [
       { href: "#overview", label: "Overview", icon: LayoutDashboard },
-      { href: "#courses", label: "Courses", icon: BookOpen },
+      { href: "/instructor/courses/", label: "Course builder", icon: BookOpen },
     ],
   },
   admin: {
     label: "Admin portal",
     icon: ShieldCheck,
     links: [
-      { href: "#overview", label: "Overview", icon: LayoutDashboard },
-      { href: "#status", label: "Platform status", icon: ShieldCheck },
+      { href: "/admin/", label: "Overview", icon: LayoutDashboard },
+      { href: "/admin/users/", label: "People", icon: GraduationCap },
+      { href: "/admin/courses/", label: "Course builder", icon: BookOpen },
+      { href: "/admin/operations/", label: "Operations", icon: ShieldCheck },
     ],
   },
 };

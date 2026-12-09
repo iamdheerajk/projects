@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StudentAnnouncements } from "@/features/student/announcements";
 import { AccountStatus } from "@/features/marketing/components/forms";
 import { ArrowRight } from "lucide-react";
 import { Card, BarChart, ProgressBar } from "@/components/ui/data";
@@ -18,6 +19,7 @@ export default function StudentPage() {
         </p>
       </div>
       <AccountStatus />
+      <StudentAnnouncements />
       <div className="workspace-grid" id="learning">
         <Card className="content-stack portal-accent">
           <div>

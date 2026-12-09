@@ -13,7 +13,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         foreach (array_unique(array_merge(...array_values(AccessControl::ROLES))) as $permission) {
-            Gate::define($permission, fn (User $user): bool => $user->hasVerifiedEmail()
+            Gate::define($permission, fn (User $user): bool => $user->hasVerifiedEmail() && ! $user->suspended_at
                 && app(AccessControl::class)->allows($user, $permission));
         }
 

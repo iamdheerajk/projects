@@ -13,6 +13,8 @@ class Course extends Model
     {
         return [
             'published_at' => 'datetime',
+            'price' => 'decimal:2',
+            'certificate_eligible' => 'boolean',
         ];
     }
 

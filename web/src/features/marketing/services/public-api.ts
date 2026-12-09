@@ -75,3 +75,29 @@ export function submitRecovery(
     body: JSON.stringify(body),
   });
 }
+
+export function staffRead<T>(path: string) {
+  return request<T>(path, { credentials: "include" });
+}
+
+export async function staffWrite<T>(
+  path: string,
+  values: Record<string, unknown> | FormData,
+) {
+  const { token } = await request<{ token: string }>("/account/csrf", {
+    credentials: "include",
+  });
+  const multipart = values instanceof FormData;
+  return request<T>(path, {
+    credentials: "include",
+    method: "POST",
+    headers: multipart
+      ? { "X-CSRF-TOKEN": token }
+      : { "Content-Type": "application/json", "X-CSRF-TOKEN": token },
+    body: multipart ? values : JSON.stringify(values),
+  });
+}
+
+export function staffDownload(path: string) {
+  return baseUrl ? `${baseUrl}/api/v1${path}` : undefined;
+}

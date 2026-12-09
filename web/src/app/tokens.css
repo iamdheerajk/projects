@@ -1,0 +1,78 @@
+:root {
+  --navy: #111827;
+  --growth: #16a34a;
+  --skill: #7c3aed;
+  --soft: #f8fafc;
+  --achievement: #f59e0b;
+  --gray: #e5e7eb;
+  --font: "Inter Variable", Inter, system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-title: clamp(1.875rem, 4vw, 2.5rem);
+  --text-hero: clamp(2.25rem, 6vw, 3.625rem);
+  --weight-normal: 400;
+  --weight-medium: 550;
+  --weight-bold: 720;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --border-width: 1px;
+  --radius-sm: 0.45rem;
+  --radius-md: 0.7rem;
+  --radius-lg: 1rem;
+  --radius-pill: 999px;
+  --shadow-low: 0 2px 3px #11182708;
+  --shadow-high: 0 18px 50px #11182732;
+  --elevation-sticky: 5;
+  --elevation-tooltip: 10;
+  --duration: 160ms;
+  --ease: cubic-bezier(0.2, 0.75, 0.3, 1);
+  --target: 2.75rem;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root {
+  --canvas: light-dark(#f7f7fa, #101522);
+  --surface: light-dark(#fff, #171f30);
+  --surface-alt: light-dark(#f1eff7, #232e44);
+  --ink: light-dark(var(--navy), var(--soft));
+  --muted: light-dark(#535e71, #b6c2d6);
+  --line: light-dark(var(--gray), #37445c);
+  --control-border: light-dark(#838da0, #76839c);
+  --primary: light-dark(#6328ca, #c4a9ff);
+  --on-primary: light-dark(#fff, #1f103c);
+  --accent-soft: light-dark(#eee6ff, #322450);
+  --success: light-dark(#126332, #88e3a5);
+  --success-soft: light-dark(#e6f6eb, #183829);
+  --warning: light-dark(#804303, #ffd180);
+  --warning-soft: light-dark(#fff1d6, #422e1b);
+  --danger: light-dark(#a32038, #ffabb8);
+  --danger-soft: light-dark(#fff0f2, #482132);
+  --ring: light-dark(#6328ca, #d4bbff);
+}
+
+@theme {
+  --breakpoint-sm: 36rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+}

@@ -1,0 +1,54 @@
+[
+  {
+    "slug": "web-development-foundations",
+    "title": "Web Development Foundations",
+    "category": "Web development",
+    "level": "Beginner",
+    "summary": "Build and publish a responsive website with semantic HTML, modern CSS, and accessible interactions.",
+    "description": "Start with a blank file and finish with a responsive website you can share. Work through layout, accessibility, and deployment in small steps, then document what you built and the choices you made.",
+    "project": "A responsive portfolio website with an accessible navigation, project sections, and a published build.",
+    "prerequisites": "A computer, a modern browser, and a text editor. No prior coding experience is required.",
+    "outcomes": ["Write semantic HTML and create accessible page structure", "Use Flexbox and Grid to build responsive layouts", "Publish a static site and document a project for your portfolio"],
+    "modules": ["Structure a page with HTML", "Style and lay out a responsive interface", "Test accessibility and publish your site"],
+    "featured": true
+  },
+  {
+    "slug": "javascript-essentials",
+    "title": "JavaScript Essentials",
+    "category": "Programming",
+    "level": "Beginner",
+    "summary": "Move from core JavaScript concepts to building an interactive browser application.",
+    "description": "Practice small, testable JavaScript exercises before applying the same patterns in a browser project. Build the interface state, handle input, and explain how you dealt with errors and edge cases.",
+    "project": "An interactive task organizer with filtering, form validation, and browser storage.",
+    "prerequisites": "Basic HTML and CSS. You can prepare with Web Development Foundations.",
+    "outcomes": ["Apply functions, arrays, and objects to real tasks", "Handle browser events and render interface state", "Validate input and persist data in the browser"],
+    "modules": ["Values, functions, and data structures", "Events, forms, and rendering", "Persistence, debugging, and project delivery"],
+    "featured": true
+  },
+  {
+    "slug": "ui-ux-design-fundamentals",
+    "title": "UI/UX Design Fundamentals",
+    "category": "Design",
+    "level": "Beginner",
+    "summary": "Turn a product problem into a clear user flow, a prototype, and a portfolio case study.",
+    "description": "Define a practical problem, sketch an interface, and refine your design using feedback. Learn to communicate decisions through the layout, type, hierarchy, and documented iterations.",
+    "project": "A clickable prototype and a written case study explaining your design decisions and revisions.",
+    "prerequisites": "No prior design experience is required. Use a design tool of your choice.",
+    "outcomes": ["Describe a user problem and map the steps to solve it", "Create wireframes and build an accessible prototype", "Share a case study that explains your reasoning"],
+    "modules": ["Define the problem and map the flow", "Wireframe and prototype the interface", "Test, iterate, and document your work"],
+    "featured": true
+  },
+  {
+    "slug": "git-and-developer-workflow",
+    "title": "Git and Developer Workflow",
+    "category": "Developer tools",
+    "level": "Beginner",
+    "summary": "Use Git, branches, and pull requests to organize changes and collaborate confidently.",
+    "description": "Practice a review workflow from a clean repository through to a merged change. Learn to describe your work, read a diff, and resolve routine merge conflicts.",
+    "project": "A small repository with a readable commit history and a documented review workflow.",
+    "prerequisites": "Basic comfort working with folders and files. No Git experience is required.",
+    "outcomes": ["Create commits and inspect changes", "Work with branches and resolve simple conflicts", "Prepare a clear pull request for review"],
+    "modules": ["Track files and compare changes", "Collaborate with branches and remotes", "Review changes and document your workflow"],
+    "featured": false
+  }
+]

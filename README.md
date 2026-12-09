@@ -1,1 +1,9 @@
-# projects
+# F5 Academy
+
+F5 Academy includes a static web app, a versioned Laravel API and a shared design system.
+
+- [Local development and checks](docs/development.md)
+- [Architecture and API contracts](docs/architecture.md)
+- [cPanel compatibility and deployment](infrastructure/cpanel.md)
+- [Design system and component showcase](DESIGN_SYSTEM.md)
+- [Public website, catalogue, forms, and SEO](docs/public-website.md)

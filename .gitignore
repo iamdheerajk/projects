@@ -1,0 +1,27 @@
+.env
+.env.*
+!.env*.example
+.DS_Store
+
+# Local credentials and private keys
+.envrc
+.npmrc
+.netrc
+.auth.json
+auth.json
+credentials.json
+service-account*.json
+.aws/
+.ssh/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Dependencies and generated output
+node_modules/
+vendor/
+.next/
+out/
+coverage/
+*.tsbuildinfo

@@ -19,7 +19,7 @@ class OperationsController
         'orders' => ['orders', ['id', 'user_id', 'status', 'currency', 'total', 'created_at']],
         'payments' => ['payments', ['id', 'order_id', 'provider', 'external_id', 'amount', 'status', 'created_at']],
         'announcements' => ['announcements', ['id', 'title', 'body', 'published_at', 'expires_at']],
-        'assessments' => ['submissions', ['id', 'assignment_id', 'enrollment_id', 'attempt_number', 'status', 'submitted_at']],
+        'assessments' => ['submissions', ['id', 'assignment_id', 'enrollment_id', 'attempt_number', 'status', 'submitted_at', 'response']],
         'certificates' => ['certificates', ['id', 'user_id', 'course_id', 'serial', 'issued_at', 'revoked_at']],
         'video-assets' => ['video_assets', ['id', 'storage_key', 'duration_seconds', 'status']],
         'settings' => ['application_settings', ['id', 'key', 'value', 'updated_at']],

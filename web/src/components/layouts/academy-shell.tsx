@@ -3,6 +3,16 @@ import { WorkspaceAccess } from "@/features/account/workspace-access";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
+  Award,
+  Bell,
+  BriefcaseBusiness,
+  CircleHelp,
+  ClipboardCheck,
+  Compass,
+  FolderKanban,
+  Settings,
+  Timer,
+  UserRound,
   BookOpen,
   Braces,
   GraduationCap,
@@ -143,9 +153,27 @@ const spaces = {
     label: "Student dashboard",
     icon: GraduationCap,
     links: [
-      { href: "#overview", label: "Overview", icon: LayoutDashboard },
-      { href: "#learning", label: "My learning", icon: BookOpen },
-      { href: "/learn/", label: "Focus room", icon: Braces },
+      { href: "/student/", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/student/library/", label: "My Learning", icon: BookOpen },
+      { href: "/student/explore/", label: "Explore Courses", icon: Compass },
+      { href: "/student/focus/", label: "Focus Zone", icon: Timer },
+      {
+        href: "/student/assignments/",
+        label: "Assignments",
+        icon: ClipboardCheck,
+      },
+      { href: "/student/projects/", label: "Projects", icon: FolderKanban },
+      {
+        href: "/student/career/",
+        label: "Career Studio",
+        icon: BriefcaseBusiness,
+      },
+      { href: "/student/skills/", label: "My Skills", icon: Braces },
+      { href: "/student/certificates/", label: "Certificates", icon: Award },
+      { href: "/student/notifications/", label: "Notifications", icon: Bell },
+      { href: "/account/#profile", label: "Profile", icon: UserRound },
+      { href: "/account/#security", label: "Settings", icon: Settings },
+      { href: "/contact/", label: "Support", icon: CircleHelp },
     ],
   },
   instructor: {

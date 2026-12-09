@@ -10,3 +10,4 @@ F5 Academy includes a static web app, a versioned Laravel API and a shared desig
 - [Central backend architecture, database ERD and API](docs/backend-architecture.md)
 - [Authentication, authorization and onboarding](docs/authentication.md)
 - [Admin operations and course publishing](docs/admin-portal.md)
+- [Student discovery, course access, and progress](docs/student-workspace.md)

@@ -41,9 +41,11 @@ export function Breadcrumbs({
 export function Tabs({
   items,
   label,
+  mountInactive = true,
 }: {
   items: { label: string; content: ReactNode }[];
   label: string;
+  mountInactive?: boolean;
 }) {
   const [current, setCurrent] = useState(0);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -96,7 +98,7 @@ export function Tabs({
           hidden={index !== current}
           tabIndex={0}
         >
-          {item.content}
+          {mountInactive || index === current ? item.content : null}
         </div>
       ))}
     </div>

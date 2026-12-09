@@ -42,6 +42,7 @@ class EncoderTest(unittest.TestCase):
                 self.assertIn(f'v{height}/index.m3u8', master)
                 self.assertTrue((output / f'v{height}' / '00000.ts').is_file())
             self.assertEqual(2, metadata['duration_seconds'])
+            self.assertEqual(2000, metadata['duration_ms'])
             self.assertEqual('eng', metadata['captions'])
             self.assertIn('Synthetic caption', (output / 'captions.vtt').read_text())
             self.assertGreater((output / 'poster.jpg').stat().st_size, 0)

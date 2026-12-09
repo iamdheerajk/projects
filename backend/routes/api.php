@@ -7,11 +7,14 @@ use App\Http\Controllers\Api\V1\Admin\CourseEditorController;
 use App\Http\Controllers\Api\V1\Admin\OperationsController;
 use App\Http\Controllers\Api\V1\Admin\VideoController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\LessonSupportController;
 use App\Http\Controllers\Api\V1\MarketingController;
 use App\Http\Controllers\Api\V1\PlatformController;
 use App\Http\Controllers\Api\V1\PublicCourseController;
 use App\Http\Controllers\Api\V1\RecoveryController;
 use App\Http\Controllers\Api\V1\Student\CatalogueController;
+use App\Http\Controllers\Api\V1\Student\FocusController;
+use App\Http\Controllers\Api\V1\Student\LessonWorkController;
 use App\Http\Controllers\Api\V1\Student\StudyController;
 use App\Http\Controllers\Api\V1\Student\WorkspaceController;
 use App\Http\Middleware\CheckCredentialEpoch;
@@ -44,6 +47,8 @@ Route::prefix('v1')->group(function (): void {
     Route::post('/auth/reset-password', [RecoveryController::class, 'reset'])->middleware('throttle:6,1,reset');
 
     Route::middleware(['web', 'auth:web', CheckCredentialEpoch::class, RequireVerifiedEmail::class, 'throttle:120,1,staff'])->group(function (): void {
+        Route::get('/mentor/tickets', [LessonSupportController::class, 'inbox']);
+        Route::post('/mentor/tickets/{ticket}/reply', [LessonSupportController::class, 'reply'])->whereNumber('ticket');
         Route::prefix('editor/courses')->group(function (): void {
             Route::get('/', [CourseEditorController::class, 'index']);
             Route::post('/', [CourseEditorController::class, 'create']);
@@ -86,11 +91,17 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/lessons/{lesson}/playback', [StudyController::class, 'playback'])->whereNumber('lesson');
         Route::post('/lessons/{lesson}/playback-samples', [StudyController::class, 'playbackSample'])->whereNumber('lesson')
             ->middleware('throttle:30,1,playback-metrics');
+        Route::get('/lessons/{lesson}/notes', [LessonWorkController::class, 'notes'])->whereNumber('lesson');
+        Route::post('/lessons/{lesson}/notes', [LessonWorkController::class, 'saveNotes'])->whereNumber('lesson');
+        Route::get('/lessons/{lesson}/quizzes/{quiz}', [LessonWorkController::class, 'quiz'])->whereNumber(['lesson', 'quiz']);
+        Route::post('/lessons/{lesson}/quizzes/{quiz}', [LessonWorkController::class, 'grade'])->whereNumber(['lesson', 'quiz'])->middleware('throttle:12,1,quiz');
+        Route::get('/lessons/{lesson}/support', [LessonSupportController::class, 'student'])->whereNumber('lesson');
+        Route::post('/lessons/{lesson}/support', [LessonSupportController::class, 'ask'])->whereNumber('lesson')->middleware('throttle:6,1,lesson-support');
         Route::get('/panels/{panel}', [WorkspaceController::class, 'panel']);
         Route::post('/assignments/{assignment}/submit', [WorkspaceController::class, 'submit'])->whereNumber('assignment');
         Route::post('/notifications/{notification}/read', [WorkspaceController::class, 'readNotification'])->whereNumber('notification');
-        Route::get('/focus', [WorkspaceController::class, 'focus']);
-        Route::post('/focus', [WorkspaceController::class, 'focusChange']);
+        Route::get('/focus', [FocusController::class, 'show']);
+        Route::post('/focus', [FocusController::class, 'change']);
     });
 
     Route::prefix('account')->middleware(['web', CheckCredentialEpoch::class])->group(function (): void {

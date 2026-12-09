@@ -59,7 +59,8 @@ class StudentWorkspaceTest extends TestCase
         $this->getJson('/api/v1/student/dashboard')->assertOk()->assertJsonPath('data.activity.today_minutes', 3)
             ->assertJsonPath('data.next.course_id', $course);
         $next = $this->postJson($path.'/start')->assertOk()->json('data.session_id');
-        $this->postJson($path.'/progress', ['session_id' => $next, 'position_seconds' => 60, 'complete' => true])
+        $this->travel(30)->seconds();
+        $this->postJson($path.'/progress', ['session_id' => $next, 'position_seconds' => 60, 'intervals' => [[0, 60000]]])
             ->assertOk()->assertJsonPath('data.progress.completed', 1);
         $this->postJson($path.'/progress', ['session_id' => $session, 'position_seconds' => 0, 'complete' => false])->assertOk();
         $this->getJson($path)->assertOk()->assertJsonPath('data.position_seconds', 60);
@@ -122,7 +123,7 @@ class StudentWorkspaceTest extends TestCase
             'published_at' => now()->subDay(), 'price' => $price, 'currency' => 'USD',
         ]);
         $module = DB::table('modules')->insertGetId(['course_id' => $course, 'title' => 'Module', 'position' => 1]);
-        $asset = $video ? DB::table('video_assets')->insertGetId(['storage_key' => 'course-videos/fixture.mp4', 'status' => 'ready', 'duration_seconds' => 600]) : null;
+        $asset = $video ? DB::table('video_assets')->insertGetId(['storage_key' => 'course-videos/fixture.mp4', 'status' => 'ready', 'duration_seconds' => 60]) : null;
         $lesson = DB::table('lessons')->insertGetId(['module_id' => $module, 'title' => 'Lesson', 'position' => 1, 'body' => 'Synthetic lesson.', 'video_asset_id' => $asset]);
 
         return [$course, $lesson];

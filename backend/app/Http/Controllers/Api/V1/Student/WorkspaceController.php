@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Student;
 
 use App\Models\User;
+use App\Services\LessonCompletion;
 use App\Services\StudentLearning;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -74,12 +75,12 @@ class WorkspaceController
         return $this->result(['entries' => $work->paginate(12)]);
     }
 
-    public function submit(Request $request, int $assignment): JsonResponse
+    public function submit(Request $request, int $assignment, LessonCompletion $completion): JsonResponse
     {
         $input = $request->validate(['response' => ['required', 'string', 'max:6000']]);
         $user = $request->user();
 
-        return DB::transaction(function () use ($user, $assignment, $input): JsonResponse {
+        return DB::transaction(function () use ($user, $assignment, $input, $completion): JsonResponse {
             DB::table('users')->where('id', $user->id)->lockForUpdate()->first();
             $row = $this->assignmentRows($user)->where('assignments.id', $assignment)->first();
             abort_unless($row, 404);
@@ -95,7 +96,9 @@ class WorkspaceController
                 'status' => 'submitted', 'response' => $input['response'], 'submitted_at' => now(), 'created_at' => now(), 'updated_at' => now(),
             ]);
 
-            return $this->result(['submitted' => true]);
+            [$lesson, $enrollment] = $this->learning->requireLesson($user, $row->lesson_id);
+
+            return $this->result(['submitted' => true] + $completion->reconcile($lesson, $enrollment));
         }, attempts: 3);
     }
 
@@ -108,33 +111,6 @@ class WorkspaceController
         return $this->result(['read' => true]);
     }
 
-    public function focus(Request $request): JsonResponse
-    {
-        $row = DB::table('focus_sessions')->where('user_id', $request->user()->id)->whereNull('ended_at')
-            ->where('started_at', '>', now()->subHours(2))->orderByDesc('id')->first();
-
-        return $this->result(['started_at' => $row ? Carbon::parse($row->started_at)->toISOString() : null]);
-    }
-
-    public function focusChange(Request $request): JsonResponse
-    {
-        $action = $request->validate(['action' => ['required', 'in:start,stop']])['action'];
-        $user = $request->user();
-        DB::transaction(function () use ($user, $action): void {
-            DB::table('users')->where('id', $user->id)->lockForUpdate()->first();
-            $query = DB::table('focus_sessions')->where('user_id', $user->id)->whereNull('ended_at');
-            $query->where('started_at', '<=', now()->subHours(2))->update(['ended_at' => DB::raw('started_at'), 'updated_at' => now()]);
-            $active = DB::table('focus_sessions')->where('user_id', $user->id)->whereNull('ended_at');
-            if ($action === 'stop') {
-                $active->update(['ended_at' => now(), 'updated_at' => now()]);
-            } elseif (! $active->exists()) {
-                DB::table('focus_sessions')->insert(['user_id' => $user->id, 'started_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
-            }
-        });
-
-        return $this->focus($request);
-    }
-
     private function assignmentRows(User $user)
     {
         return DB::table('assignments')->join('lessons', 'lessons.id', '=', 'assignments.lesson_id')
@@ -144,7 +120,7 @@ class WorkspaceController
             ->whereIn('courses.id', DB::table('course_entitlements')->where('user_id', $user->id)->where('status', 'granted')
                 ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))->select('course_id'))
             ->select('assignments.id', 'assignments.title', 'assignments.kind', 'assignments.instructions', 'assignments.due_at',
-                'enrollments.id as enrollment_id', 'courses.title as course_title', 'courses.slug');
+                'enrollments.id as enrollment_id', 'courses.title as course_title', 'courses.slug', 'assignments.lesson_id');
     }
 
     private function projects()
@@ -167,9 +143,14 @@ class WorkspaceController
     {
         $timezone = $user->profile?->timezone ?? 'UTC';
         $today = now($timezone)->startOfDay();
-        $sessions = DB::table('learning_sessions')->join('enrollments', 'enrollments.id', '=', 'learning_sessions.enrollment_id')
-            ->where('enrollments.user_id', $user->id)->whereColumn('ended_at', '>', 'started_at')
-            ->where('ended_at', '>=', $today->copy()->subDays(365)->utc())->orderBy('started_at')->get(['started_at', 'ended_at']);
+        $from = $today->copy()->subDays(365)->utc();
+        $legacy = DB::table('learning_sessions')->join('enrollments', 'enrollments.id', '=', 'learning_sessions.enrollment_id')
+            ->where('enrollments.user_id', $user->id)->whereNull('learning_sessions.client_key')
+            ->whereColumn('ended_at', '>', 'started_at')->where('ended_at', '>=', $from)->get(['started_at', 'ended_at']);
+        $observed = DB::table('learning_activity')->join('learning_sessions', 'learning_sessions.id', '=', 'learning_activity.learning_session_id')
+            ->join('enrollments', 'enrollments.id', '=', 'learning_sessions.enrollment_id')->where('enrollments.user_id', $user->id)
+            ->where('learning_activity.ended_at', '>=', $from)->get(['learning_activity.started_at', 'learning_activity.ended_at']);
+        $sessions = $legacy->concat($observed)->sortBy('started_at');
         $days = [];
         $last = 0;
         foreach ($sessions as $session) {

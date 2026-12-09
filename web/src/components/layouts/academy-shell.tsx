@@ -146,7 +146,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   );
 }
 
-type Workspace = "student" | "instructor" | "admin";
+type Workspace = "student" | "instructor" | "admin" | "mentor";
 
 const spaces = {
   student: {
@@ -184,6 +184,11 @@ const spaces = {
       { href: "/instructor/courses/", label: "Course builder", icon: BookOpen },
     ],
   },
+  mentor: {
+    label: "Mentor portal",
+    icon: CircleHelp,
+    links: [{ href: "/mentor/", label: "Lesson support", icon: CircleHelp }],
+  },
   admin: {
     label: "Admin portal",
     icon: ShieldCheck,
@@ -192,6 +197,7 @@ const spaces = {
       { href: "/admin/users/", label: "People", icon: GraduationCap },
       { href: "/admin/courses/", label: "Course builder", icon: BookOpen },
       { href: "/admin/operations/", label: "Operations", icon: ShieldCheck },
+      { href: "/admin/mentor/", label: "Lesson support", icon: CircleHelp },
     ],
   },
 };

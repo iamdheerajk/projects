@@ -3,7 +3,8 @@
 import { useState, type ReactNode } from "react";
 import { Button, Dropdown, Field } from "@/components/ui/controls";
 import { Card, DataTable } from "@/components/ui/data";
-import { staffDownload } from "@/features/marketing/services/public-api";
+import { VideoPreview } from "@/features/video/player";
+import { VideoUpload } from "@/features/video/uploads";
 import {
   Confirm,
   Feedback,
@@ -56,7 +57,13 @@ const fields: Record<Resource, string[]> = {
     "submitted_at",
   ],
   certificates: ["id", "user_id", "course_id", "serial", "revoked_at"],
-  "video-assets": ["id", "duration_seconds", "status"],
+  "video-assets": [
+    "id",
+    "original_name",
+    "status",
+    "duration_seconds",
+    "processing_error",
+  ],
   settings: ["key", "value", "updated_at"],
   categories: ["id", "name", "slug"],
   skills: ["id", "name", "slug"],
@@ -88,9 +95,24 @@ function Mutation({
   );
   const action = useStaffAction();
   const id = `${resource}-${row?.id ?? "new"}`;
+  const label =
+    resource === "video-assets"
+      ? row?.status === "failed"
+        ? "Retry processing"
+        : "Cancel upload"
+      : operation === "cancel"
+        ? "Cancel record"
+        : "Save changes";
   const submit = (form: FormData) => {
-    if (resource === "video-assets") {
-      void action.run("/admin/videos", form, onSaved);
+    if (resource === "video-assets" && row) {
+      void action.run(
+        `/admin/video-uploads/${row.id}/change`,
+        {
+          action: row.status === "failed" ? "retry" : "cancel",
+          confirm: form.get("confirm"),
+        },
+        onSaved,
+      );
       return;
     }
     void action.run(
@@ -211,26 +233,12 @@ function Mutation({
       );
       break;
     case "video-assets":
-      inputs = (
-        <>
-          <Field
-            id={`${id}-file`}
-            name="file"
-            label="MP4 or WebM video"
-            type="file"
-            accept="video/mp4,video/webm"
-            required
-          />
-          <Field
-            id={`${id}-duration`}
-            name="duration_seconds"
-            label="Duration in seconds (optional)"
-            type="number"
-            min={1}
-            max={86400}
-          />
-        </>
-      );
+      inputs =
+        row?.status === "awaiting_upload" ? (
+          <Confirm>Discard this upload.</Confirm>
+        ) : (
+          <p>Queue the retained source for another processing attempt.</p>
+        );
       break;
     case "settings":
       inputs = (
@@ -282,11 +290,7 @@ function Mutation({
   }
   return (
     <div className="content-stack">
-      <StaffForm
-        label={operation === "cancel" ? "Cancel record" : "Save changes"}
-        disabled={action.busy}
-        onSave={submit}
-      >
+      <StaffForm label={label} disabled={action.busy} onSave={submit}>
         {inputs}
       </StaffForm>
       <Feedback error={action.error} message={action.message} />
@@ -309,7 +313,13 @@ function editable(resource: Resource, row: RecordRow) {
       String(row.status),
     );
   if (resource === "certificates") return !row.revoked_at;
-  return ["announcements", "settings", "video-assets"].includes(resource);
+  if (resource === "video-assets")
+    return (
+      row.status === "ready" ||
+      row.status === "awaiting_upload" ||
+      (row.status === "failed" && Number(row.attempts) < 5)
+    );
+  return ["announcements", "settings"].includes(resource);
 }
 
 function Records({ resource }: { resource: Resource }) {
@@ -339,6 +349,13 @@ function Records({ resource }: { resource: Resource }) {
             handled outside this portal.
           </p>
         )}
+        {resource === "video-assets" && (
+          <div>
+            <Button variant="secondary" onClick={list.reload}>
+              Refresh processing status
+            </Button>
+          </div>
+        )}
         <Feedback error={list.error} />
         {list.loading && <p role="status">Loading records…</p>}
         {list.data && (
@@ -358,14 +375,7 @@ function Records({ resource }: { resource: Resource }) {
                         ? settingValue(row[field])
                         : String(row[field] ?? "—"),
                     ),
-                    resource === "video-assets" ? (
-                      <a
-                        className="text-link"
-                        href={staffDownload(`/admin/videos/${row.id}`)}
-                      >
-                        Download video
-                      </a>
-                    ) : editable(resource, row) ? (
+                    editable(resource, row) ? (
                       <Button
                         variant="quiet"
                         aria-label={`Manage record ${row.id}`}
@@ -392,22 +402,27 @@ function Records({ resource }: { resource: Resource }) {
           </>
         )}
       </Card>
-      {current && (
-        <Card className="content-stack">
-          <div className="staff-actions">
-            <h2>Manage record #{current.id}</h2>
-            <Button variant="quiet" onClick={() => setSelected(undefined)}>
-              Close
-            </Button>
-          </div>
-          <Mutation
-            key={current.id}
-            resource={resource}
-            row={current}
-            onSaved={list.reload}
-          />
-        </Card>
-      )}
+      {current &&
+        (resource !== "video-assets" || editable(resource, current)) && (
+          <Card className="content-stack">
+            <div className="staff-actions">
+              <h2>Manage record #{current.id}</h2>
+              <Button variant="quiet" onClick={() => setSelected(undefined)}>
+                Close
+              </Button>
+            </div>
+            {resource === "video-assets" && current.status === "ready" ? (
+              <VideoPreview path={`/admin/videos/${current.id}/playback`} />
+            ) : (
+              <Mutation
+                key={current.id}
+                resource={resource}
+                row={current}
+                onSaved={list.reload}
+              />
+            )}
+          </Card>
+        )}
       {create && (
         <Card className="content-stack">
           <h2>
@@ -419,7 +434,11 @@ function Records({ resource }: { resource: Resource }) {
                   ? "Upload video"
                   : `Add ${labels[resource].toLowerCase()} record`}
           </h2>
-          <Mutation resource={resource} onSaved={list.reload} />
+          {resource === "video-assets" ? (
+            <VideoUpload onChange={list.reload} />
+          ) : (
+            <Mutation resource={resource} onSaved={list.reload} />
+          )}
         </Card>
       )}
     </div>

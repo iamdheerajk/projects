@@ -25,3 +25,10 @@ vendor/
 out/
 coverage/
 *.tsbuildinfo
+
+# Video worker and local Cloudflare tooling
+__pycache__/
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example

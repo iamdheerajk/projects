@@ -11,3 +11,7 @@ F5 Academy includes a static web app, a versioned Laravel API and a shared desig
 - [Authentication, authorization and onboarding](docs/authentication.md)
 - [Admin operations and course publishing](docs/admin-portal.md)
 - [Student discovery, course access, and progress](docs/student-workspace.md)
+
+## Video operations
+
+See the [private video operating guide](video-pipeline/README.md) and [pilot results](video-pipeline/pilot.md).

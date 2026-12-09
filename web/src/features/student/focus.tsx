@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { create } from "zustand";
 import { Button, Dropdown } from "@/components/ui/controls";
 import { Card, Skeleton } from "@/components/ui/data";
+import { VideoPlayer } from "@/features/video/player";
 import { staffDownload } from "@/features/marketing/services/public-api";
 import {
   failure,
@@ -154,20 +155,12 @@ function LessonPlayer({ id }: { id: number }) {
           </p>
           <Card className="content-stack">
             {detail.lesson.video && (
-              <video
-                ref={video}
-                controls
-                preload="metadata"
-                crossOrigin="use-credentials"
-                src={staffDownload(`/student/${route}/video`)}
-                onLoadedMetadata={() => {
-                  if (
-                    video.current &&
-                    detail.position_seconds > 0 &&
-                    detail.position_seconds < video.current.duration
-                  )
-                    video.current.currentTime = detail.position_seconds;
-                }}
+              <VideoPlayer
+                path={`/student/${route}/playback`}
+                samplePath={`/student/${route}/playback-samples`}
+                label={detail.lesson.title}
+                elementRef={video}
+                initialPosition={detail.position_seconds}
               />
             )}
             {detail.lesson.body && (

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Student;
 
 use App\Services\StudentLearning;
+use App\Services\Video\Playback;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -127,9 +128,34 @@ class StudyController
     public function video(Request $request, int $lesson): BinaryFileResponse
     {
         [$row] = $this->learning->requireLesson($request->user(), $lesson);
-        $key = DB::table('video_assets')->where('status', 'ready')->where('id', $row->video_asset_id)->value('storage_key');
+        $key = DB::table('video_assets')->where('status', 'ready')->where('delivery', 'local')->where('id', $row->video_asset_id)->value('storage_key');
 
         return $this->file($key, 'course-videos/', false);
+    }
+
+    public function playback(Request $request, int $lesson, Playback $playback): JsonResponse
+    {
+        [$row] = $this->learning->requireLesson($request->user(), $lesson);
+        $asset = DB::table('video_assets')->find($row->video_asset_id);
+        abort_unless($asset, 404);
+
+        return $this->result($playback->source($asset, url('/api/v1/student/lessons/'.$lesson.'/video')));
+    }
+
+    public function playbackSample(Request $request, int $lesson): JsonResponse
+    {
+        [$row] = $this->learning->requireLesson($request->user(), $lesson);
+        abort_unless($row->video_asset_id, 404);
+        $fields = $request->validate([
+            'id' => ['required', 'uuid'], 'startup_ms' => ['nullable', 'integer', 'between:0,3600000'],
+            'played_ms' => ['required', 'integer', 'between:0,86400000'],
+            'buffering_ms' => ['required', 'integer', 'between:0,86400000'], 'failed' => ['required', 'boolean'],
+        ]);
+        DB::table('video_playback_samples')->insertOrIgnore($fields + [
+            'video_asset_id' => $row->video_asset_id, 'created_at' => now(),
+        ]);
+
+        return $this->result(['accepted' => true]);
     }
 
     private function file(?string $key, string $prefix, bool $attachment): BinaryFileResponse

@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Button, Dropdown, Field } from "@/components/ui/controls";
 import { Card } from "@/components/ui/data";
+import { VideoPreview } from "@/features/video/player";
 import { staffDownload } from "@/features/marketing/services/public-api";
 import {
   Confirm,
@@ -20,7 +21,7 @@ type Lookups = {
   categories: Named[];
   skills: Named[];
   instructors: Named[];
-  videos: { id: number; storage_key: string }[];
+  videos: { id: number; original_name: string | null }[];
 };
 type Row = { id: number; title: string };
 type Quiz = Row & {
@@ -401,7 +402,7 @@ function LessonFields({
         label="Video asset"
         items={lookups.videos.map((video) => ({
           id: video.id,
-          name: `Video #${video.id}`,
+          name: video.original_name ?? `Video #${video.id}`,
         }))}
         value={lesson?.video_asset_id}
       />
@@ -819,14 +820,9 @@ function Publication({
               <h4>{lesson.title}</h4>
               <p className="whitespace-pre-wrap">{lesson.body}</p>
               {lesson.video_asset_id && (
-                <a
-                  className="text-link"
-                  href={staffDownload(
-                    `/editor/courses/${course.id}/lessons/${lesson.id}/video`,
-                  )}
-                >
-                  Download video preview
-                </a>
+                <VideoPreview
+                  path={`/editor/courses/${course.id}/lessons/${lesson.id}/playback`}
+                />
               )}
               {lesson.lesson_resources.map((row) => (
                 <p key={row.id}>

@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AccessControl;
+use App\Services\AuthAudit;
 use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -31,13 +34,22 @@ class AccountController extends Controller
         ]);
 
         try {
-            $user = User::create(collect($credentials)->only(['name', 'email', 'password'])->all());
+            $user = DB::transaction(function () use ($credentials): User {
+                $user = User::create(collect($credentials)->only(['name', 'email', 'password'])->all());
+                app(AccessControl::class)->grant($user, 'student');
+                app(AuthAudit::class)->record($user, 'auth.registered');
+
+                return $user;
+            });
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['email' => 'An account already uses this email.']);
         }
 
         Auth::login($user);
         $request->session()->regenerate();
+
+        $request->session()->put('credential_epoch', $user->credential_epoch);
+        RecoveryController::sendVerification($user);
 
         return $this->result(['name' => $user->name], 201);
     }
@@ -56,18 +68,24 @@ class AccountController extends Controller
 
         $request->session()->regenerate();
 
-        return $this->result(['name' => $request->user()->name]);
+        $request->session()->put('credential_epoch', $request->user()->credential_epoch);
+        app(AuthAudit::class)->record($request->user(), 'auth.login');
+
+        return $this->result(['name' => $request->user()->name, 'verified' => $request->user()->hasVerifiedEmail()]);
     }
 
     public function show(Request $request): JsonResponse
     {
         return $request->user()
-            ? $this->result(['name' => $request->user()->name])
+            ? $this->result(['name' => $request->user()->name, 'verified' => $request->user()->hasVerifiedEmail()])
             : $this->result(['authenticated' => false], 401);
     }
 
     public function logout(Request $request): JsonResponse
     {
+        if ($request->user()) {
+            app(AuthAudit::class)->record($request->user(), 'auth.logout');
+        }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

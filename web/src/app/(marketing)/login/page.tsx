@@ -19,6 +19,11 @@ export default function AccountPage() {
       <div className="form-card account-card">
         <AccountForm mode="login" />
         <p>
+          <Link href="/forgot-password/" className="text-link">
+            Forgot your password?
+          </Link>
+        </p>
+        <p>
           New to F5 Academy?{" "}
           <Link href="/register/" className="text-link">
             Create an account

@@ -33,20 +33,45 @@ export function submitMarketing(path: string, body: Record<string, unknown>) {
 }
 
 export function readAccount() {
-  return request<{ name: string }>("/account", { credentials: "include" });
+  return request<{ name: string; verified: boolean }>("/account", {
+    credentials: "include",
+  });
 }
 
-export async function submitAccount(
-  path: "login" | "register" | "logout",
+export async function submitAccount<T = { name?: string; verified?: boolean }>(
+  path:
+    | "login"
+    | "register"
+    | "logout"
+    | "verify/resend"
+    | "profile"
+    | "onboarding"
+    | "sessions/revoke-others"
+    | "tokens/revoke-all",
   body?: Record<string, unknown>,
 ) {
   const { token } = await request<{ token: string }>("/account/csrf", {
     credentials: "include",
   });
-  return request<{ name?: string }>(`/account/${path}`, {
+  return request<T>(`/account/${path}`, {
     credentials: "include",
     method: "POST",
     headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": token },
     body: JSON.stringify(body ?? {}),
+  });
+}
+
+export function accountData<T>(path: string) {
+  return request<T>(`/account/${path}`, { credentials: "include" });
+}
+
+export function submitRecovery(
+  path: "forgot-password" | "reset-password",
+  body: Record<string, unknown>,
+) {
+  return request<unknown>(`/auth/${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
   });
 }

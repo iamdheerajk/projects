@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { WorkspaceAccess } from "@/features/account/workspace-access";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
@@ -212,7 +213,7 @@ export function WorkspaceLayout({
           </div>
         </header>
         <main id="content" className="workspace-content" tabIndex={-1}>
-          {children}
+          <WorkspaceAccess portal={area}>{children}</WorkspaceAccess>
         </main>
       </div>
     </div>

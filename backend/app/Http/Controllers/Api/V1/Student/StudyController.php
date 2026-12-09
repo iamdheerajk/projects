@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers\Api\V1\Student;
 
+use App\Services\LearningProgress;
+use App\Services\LessonCompletion;
 use App\Services\StudentLearning;
 use App\Services\Video\Playback;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -33,88 +34,53 @@ class StudyController
         return $this->result(['entries' => $page]);
     }
 
-    public function lesson(Request $request, int $lesson): JsonResponse
+    public function lesson(Request $request, int $lesson, LessonCompletion $completion): JsonResponse
     {
         [$row, $enrollment] = $this->learning->requireLesson($request->user(), $lesson);
-        $progress = DB::table('lesson_progress')->where('enrollment_id', $enrollment->id)->where('lesson_id', $lesson)->first();
-        $lessons = $this->learning->lessons($row->course_id)->get(['lessons.id', 'lessons.title']);
+        $saved = DB::table('lesson_progress')->where('enrollment_id', $enrollment->id)->where('lesson_id', $lesson)->first();
+        $progress = $this->learning->progress($enrollment, $row->course_id);
+        $lessons = $this->learning->lessons($row->course_id)->get(['lessons.id', 'lessons.title', 'lessons.module_id']);
+        $groups = $lessons->groupBy('module_id');
+        $modules = DB::table('modules')->where('course_id', $row->course_id)->orderBy('position')->get(['id', 'title'])
+            ->map(function ($module) use ($groups, $progress): array {
+                $items = $groups->get($module->id, collect())->values();
+
+                return (array) $module + ['lessons' => $items, 'total' => $items->count(),
+                    'completed' => $items->whereIn('id', $progress['completed_ids'])->count()];
+            })->filter(fn ($module) => $module['total'] > 0)->values();
 
         return $this->result([
-            'lesson' => ['id' => $row->id, 'title' => $row->title, 'body' => $row->body, 'video' => $row->video_asset_id !== null],
+            'lesson' => ['id' => $row->id, 'title' => $row->title, 'body' => $row->body, 'video' => $row->video_asset_id !== null, 'module_id' => $row->module_id],
             'course' => DB::table('courses')->where('id', $row->course_id)->first(['title', 'slug']),
-            'lessons' => $lessons, 'progress' => $this->learning->progress($enrollment, $row->course_id),
-            'position_seconds' => $progress?->position_seconds ?? 0,
+            'lessons' => $lessons, 'modules' => $modules, 'progress' => $progress,
+            'position_seconds' => $saved?->position_seconds ?? 0,
+            'last_activity_at' => $saved?->updated_at,
+            'completion' => $completion->evidence($row, $enrollment, $saved),
             'resources' => DB::table('lesson_resources')->where('lesson_id', $lesson)->orderBy('position')->get(['id', 'title']),
         ]);
     }
 
-    public function start(Request $request, int $lesson): JsonResponse
+    public function start(Request $request, int $lesson, LearningProgress $progress): JsonResponse
     {
-        $user = $request->user();
-        $session = DB::transaction(function () use ($user, $lesson): int {
-            DB::table('users')->where('id', $user->id)->lockForUpdate()->first();
-            [, $enrollment] = $this->learning->requireLesson($user, $lesson);
-            $active = DB::table('learning_sessions')->whereIn('enrollment_id', DB::table('enrollments')
-                ->where('user_id', $user->id)->select('id'))->whereNull('ended_at')->orderByDesc('id')->get();
-            $existing = $active->first(fn ($row) => (int) $row->lesson_id === $lesson && Carbon::parse($row->started_at)->gt(now()->subMinutes(30)));
-            if ($existing) {
-                return $existing->id;
-            }
-            if ($active->isNotEmpty()) {
-                DB::table('learning_sessions')->whereIn('id', $active->pluck('id'))->update(['ended_at' => DB::raw('started_at'), 'updated_at' => now()]);
-            }
-            DB::table('lesson_progress')->insertOrIgnore([
-                'enrollment_id' => $enrollment->id, 'lesson_id' => $lesson, 'position_seconds' => 0,
-                'created_at' => now(), 'updated_at' => now(),
-            ]);
-            DB::table('lesson_progress')->where('enrollment_id', $enrollment->id)->where('lesson_id', $lesson)->update(['updated_at' => now()]);
-            DB::table('enrollments')->where('id', $enrollment->id)->update(['updated_at' => now()]);
+        $key = $request->validate(['client_key' => ['nullable', 'uuid']])['client_key'] ?? null;
+        $session = $progress->start($request->user(), $lesson, $key);
 
-            return DB::table('learning_sessions')->insertGetId([
-                'enrollment_id' => $enrollment->id, 'lesson_id' => $lesson, 'started_at' => now(), 'created_at' => now(), 'updated_at' => now(),
-            ]);
-        }, attempts: 3);
-
-        return $this->result(['session_id' => $session]);
+        return $this->result(['session_id' => $session->id, 'sequence' => $session->last_sequence,
+            'closed' => (bool) $session->ended_at, 'csrf_token' => $request->session()->token()]);
     }
 
-    public function save(Request $request, int $lesson): JsonResponse
+    public function save(Request $request, int $lesson, LearningProgress $progress): JsonResponse
     {
         $fields = $request->validate([
             'session_id' => ['required', 'integer'], 'position_seconds' => ['required', 'integer', 'between:0,86400'],
-            'complete' => ['required', 'boolean'],
+            'sequence' => ['nullable', 'integer', 'between:1,2147483647'],
+            'complete' => ['sometimes', 'boolean'], 'end' => ['sometimes', 'boolean'],
+            'active_seconds' => ['sometimes', 'integer', 'between:0,35'],
+            'intervals' => ['sometimes', 'array', 'list', 'max:40'], 'intervals.*' => ['array', 'list', 'size:2'],
+            'intervals.*.*' => ['required', 'integer', 'between:0,86400000'],
         ]);
-        $user = $request->user();
-        $result = DB::transaction(function () use ($user, $lesson, $fields): array {
-            DB::table('users')->where('id', $user->id)->lockForUpdate()->first();
-            [$row, $enrollment] = $this->learning->requireLesson($user, $lesson);
-            $session = DB::table('learning_sessions')->where('enrollment_id', $enrollment->id)->where('lesson_id', $lesson)->find($fields['session_id']);
-            abort_unless($session, 404);
-            // A replay of a closed session must not overwrite newer progress.
-            if ($session->ended_at) {
-                return $this->learning->progress($enrollment, $row->course_id);
-            }
-            $start = Carbon::parse($session->started_at);
-            $end = $start->copy()->addMinutes(30)->min(now());
-            DB::table('learning_sessions')->where('id', $session->id)->update(['ended_at' => $end, 'updated_at' => now()]);
-            $position = (int) $fields['position_seconds'];
-            $videoDuration = $row->video_asset_id ? DB::table('video_assets')->where('id', $row->video_asset_id)->value('duration_seconds') : null;
-            $query = DB::table('lesson_progress')->where('enrollment_id', $enrollment->id)->where('lesson_id', $lesson);
-            $progress = $query->first();
-            $query->update([
-                'position_seconds' => $row->video_asset_id ? min($position, $videoDuration ?? 86400) : 0,
-                'completed_at' => $progress?->completed_at ?? ($fields['complete'] ? now() : null), 'updated_at' => now(),
-            ]);
-            $result = $this->learning->progress($enrollment, $row->course_id);
-            DB::table('enrollments')->where('id', $enrollment->id)->update([
-                'status' => $result['total'] > 0 && $result['completed'] === $result['total'] ? 'completed' : $enrollment->status,
-                'updated_at' => now(),
-            ]);
 
-            return $result;
-        }, attempts: 3);
-
-        return $this->result(['progress' => $result]);
+        return $this->result($progress->save($request->user(), $lesson, $fields));
     }
 
     public function resource(Request $request, int $lesson, int $resource): BinaryFileResponse

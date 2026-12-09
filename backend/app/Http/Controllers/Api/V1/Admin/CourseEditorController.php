@@ -227,7 +227,7 @@ class CourseEditorController
             }
         }
         if ($fields['quiz_id'] ?? null) {
-            abort_unless(DB::table('quizzes')->where('lesson_id', $fields['lesson_id'])->where('id', $fields['quiz_id'])->exists(), 404);
+            abort_unless(DB::table('quizzes')->where('lesson_id', $fields['lesson_id'])->where('id', $fields['quiz_id'])->lockForUpdate()->first(), 404);
             abort_if(DB::table('quiz_attempts')->where('quiz_id', $fields['quiz_id'])->exists(), 409);
             abort_unless($request->boolean('confirm'), 422);
             $quiz = $fields['quiz_id'];

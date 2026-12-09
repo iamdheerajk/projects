@@ -551,3 +551,144 @@ a.path-row:hover strong {
   border-radius: var(--radius-md);
   aspect-ratio: 16 / 9;
 }
+
+.focus-content:has(.lesson-engine) {
+  width: min(100% - 2rem, 76rem);
+  max-width: none;
+}
+
+.lesson-engine {
+  display: grid;
+  gap: var(--space-5);
+  color: var(--ink);
+}
+
+.lesson-engine:fullscreen {
+  padding: clamp(1rem, 3vw, 3rem);
+  background: var(--surface);
+  overflow: auto;
+}
+
+.lesson-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  border-radius: var(--radius-lg);
+  background: #111827;
+  color: #f8fafc;
+  padding: clamp(1.1rem, 3vw, 2rem);
+}
+
+.lesson-banner h1 {
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  line-height: 1.17;
+}
+
+.lesson-back {
+  color: #ddd6fe;
+  text-decoration: underline;
+}
+
+.lesson-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2rem);
+  align-items: start;
+}
+
+.lesson-primary {
+  min-width: 0;
+}
+
+.lesson-quiet .lesson-primary {
+  width: min(100%, 53rem);
+  margin-inline: auto;
+}
+
+.lesson-curriculum {
+  grid-row: 1;
+  min-width: 0;
+}
+
+@media (min-width: 57rem) {
+  .lesson-columns:not(.lesson-columns--single) {
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 22rem);
+  }
+
+  .lesson-curriculum {
+    grid-row: auto;
+  }
+}
+
+.lesson-curriculum h2 {
+  font-size: 1.125rem;
+}
+
+.learning-disclosure,
+.learning-question {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 0.8rem 1rem;
+  background: var(--surface);
+}
+
+.learning-disclosure > summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding-block: 0.3rem;
+  min-height: 2.5rem;
+}
+
+.learning-disclosure > summary span {
+  float: right;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-inline-start: 0.5rem;
+}
+
+.learning-disclosure[open] > summary {
+  margin-block-end: 0.65rem;
+}
+
+.learning-question legend {
+  padding-inline: 0.3rem;
+  font-weight: 600;
+}
+
+.lesson-curriculum-list {
+  list-style: none;
+  padding: 0;
+  margin-block: 0.55rem;
+}
+
+.lesson-curriculum-list a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.45rem;
+  border-radius: var(--radius-sm);
+}
+
+.lesson-curriculum-list a[aria-current] {
+  font-weight: 700;
+  background: var(--surface-alt);
+}
+
+.lesson-steps,
+.learning-form-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.lesson-steps > :last-child:not(:first-child) {
+  margin-inline-start: auto;
+}
+
+.lesson-study textarea {
+  resize: vertical;
+}

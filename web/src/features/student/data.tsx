@@ -83,10 +83,15 @@ export function StudentDataProvider({ children }: { children: ReactNode }) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
-export function useStudent<T>(key: string, params = "") {
+export function useStudent<T>(
+  key: string,
+  params = "",
+  refreshOnMount = false,
+) {
   return useQuery({
     queryKey: ["student", key, params],
     queryFn: () => staffRead<T>(`/student/${key}${params}`),
+    ...(refreshOnMount ? { refetchOnMount: "always" as const } : {}),
   });
 }
 
@@ -185,7 +190,7 @@ export const links = {
   focus: "/student/focus/",
   course: (slug: string) =>
     `/student/explore/?course=${encodeURIComponent(slug)}`,
-  lesson: (id: number) => `/student/focus/?lesson=${id}`,
+  lesson: (id: number) => `/learn/?lesson=${id}`,
 };
 
 export function price(course: Course) {

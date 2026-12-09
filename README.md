@@ -15,3 +15,7 @@ F5 Academy includes a static web app, a versioned Laravel API and a shared desig
 ## Video operations
 
 See the [private video operating guide](video-pipeline/README.md) and [pilot results](video-pipeline/pilot.md).
+
+## Learning engine
+
+See the [lesson and Focus Zone operating notes](docs/learning-engine.md).

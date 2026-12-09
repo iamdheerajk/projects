@@ -48,6 +48,7 @@ class AccountWorkspaceController
                 'student' => $user->can('onboarding.manage-own'),
                 'instructor' => $user->can('portal.instructor'),
                 'admin' => $user->can('portal.admin'),
+                'mentor' => $user->can('portal.mentor'),
             ]))),
         ]);
     }

@@ -95,7 +95,7 @@ def encode(source, output, mime, preset, threads):
          '-vf', "scale='min(480,iw)':-2", '-threads', str(threads), '-update', '1', str(output / 'poster.jpg')])
     captions = next((s for s in streams if s['codec_type'] == 'subtitle'
                      and s['codec_name'] in {'mov_text', 'subrip', 'webvtt', 'ass', 'ssa'}), None)
-    metadata = {'duration_seconds': math.ceil(duration), 'renditions': variants}
+    metadata = {'duration_seconds': math.ceil(duration), 'duration_ms': round(duration * 1000), 'renditions': variants}
     if captions:
         run([*prefix, '-map', f"0:{captions['index']}", '-c:s', 'webvtt', str(output / 'captions.vtt')])
         language = captions.get('tags', {}).get('language', 'und').lower()

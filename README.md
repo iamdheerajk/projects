@@ -27,3 +27,7 @@ See the [assessment and practical evidence guide](docs/assessment-engine.md).
 ## Course commerce
 
 See the [Razorpay checkout and reconciliation guide](docs/commerce.md).
+
+## Student engagement
+
+See the [learning progress, rewards and recovery guide](docs/engagement.md).

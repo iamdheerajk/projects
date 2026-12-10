@@ -25,6 +25,15 @@ final class StudentLearning
             ->whereIn('status', ['active', 'completed'])->first();
     }
 
+    public function activeEnrollments(int $user): Builder
+    {
+        return DB::table('enrollments')->join('courses', 'courses.id', '=', 'enrollments.course_id')
+            ->where('enrollments.user_id', $user)->where('enrollments.status', 'active')
+            ->whereIn('courses.id', DB::table('course_entitlements')->where('user_id', $user)->where('status', 'granted')
+                ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))->select('course_id'))
+            ->where('courses.status', 'published')->where('courses.published_at', '<=', now());
+    }
+
     public function lessons(int $course): Builder
     {
         return DB::table('lessons')->join('modules', 'modules.id', '=', 'lessons.module_id')

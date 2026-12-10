@@ -71,7 +71,9 @@ final class LessonCompletion
         $course = $this->learning->progress($enrollment, $lesson->course_id);
         $complete = $course['total'] > 0 && $course['completed'] === $course['total'];
         DB::table('enrollments')->where('id', $enrollment->id)->where('status', 'active')
-            ->update(['status' => $complete ? 'completed' : 'active', 'updated_at' => now()]);
+            ->update($complete
+                ? ['status' => 'completed', 'completed_at' => $enrollment->completed_at ?? now(), 'updated_at' => now()]
+                : ['updated_at' => now()]);
 
         return ['progress' => $course, 'completion' => $evidence];
     }

@@ -97,6 +97,11 @@ function Entry({
       {row.serial && <p>Certificate serial: {row.serial}</p>}
       {panel === "notifications" && (
         <>
+          {row.type === "learning_recovery" && (
+            <Link className="inline-cta" href={links.progress}>
+              Open learning progress
+            </Link>
+          )}
           {row.created_at && (
             <p className="ui-hint">
               {dateTime(row.created_at)} · {row.read_at ? "Read" : "Unread"}

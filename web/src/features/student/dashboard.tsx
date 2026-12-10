@@ -1,10 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Flame } from "lucide-react";
+import { ArrowRight, Flame } from "lucide-react";
 import { BarChart, Card, ProgressBar } from "@/components/ui/data";
 import { StudentAnnouncements } from "./announcements";
 import { CourseCards } from "./course-cards";
+import {
+  DailyMission,
+  type EngagementSummary,
+  type Mission,
+} from "./engagement";
 import {
   dateTime,
   links,
@@ -19,7 +24,8 @@ type Dashboard = {
   learning_totals: { enrolled: number; completed: number };
   name: string;
   next: Enrollment | null;
-  mission: { title: string; done: boolean };
+  mission: Mission | null;
+  engagement: EngagementSummary;
   daily_goal_minutes: number | null;
   activity: {
     today_minutes: number;
@@ -133,12 +139,10 @@ export function StudentDashboard() {
           </div>
           <div className="student-card-grid">
             <Card className="content-stack">
-              <h2>Today’s mission</h2>
-              <p>{data.mission.title}</p>
-              <p className="staff-actions">
-                {data.mission.done && <CheckCircle2 size={17} aria-hidden />}
-                {data.mission.done ? "Completed today" : "Ready when you are"}
-              </p>
+              <DailyMission mission={data.mission} />
+              <Link className="text-link" href={links.progress}>
+                Learning progress
+              </Link>
             </Card>
             <Card className="content-stack">
               <h2>Daily goal</h2>
@@ -156,7 +160,7 @@ export function StudentDashboard() {
               ) : (
                 <>
                   <p>{data.activity.today_minutes} minutes studied today.</p>
-                  <Link href="/account/#profile" className="text-link">
+                  <Link href="/student/progress/#goals" className="text-link">
                     Set a daily goal
                   </Link>
                 </>
@@ -171,7 +175,11 @@ export function StudentDashboard() {
                 {data.activity.streak === 1 ? "day" : "days"}
               </p>
               <p className="ui-hint">
-                Consecutive days with a saved study session.
+                Consecutive days with a recorded learning outcome.
+              </p>
+              <p className="ui-hint">
+                {data.engagement.xp} learning XP · {data.engagement.weekly.done}
+                /{data.engagement.weekly.target} weekly outcomes
               </p>
             </Card>
           </div>
@@ -226,8 +234,13 @@ export function StudentDashboard() {
             />
             <Card className="content-stack">
               <h2>Recent achievements</h2>
-              {data.achievements.length ? (
+              {data.achievements.length || data.engagement.badges.length ? (
                 <ul className="student-list">
+                  {data.engagement.badges.map((badge) => (
+                    <li key={badge.slug}>
+                      <strong>{badge.title}</strong>
+                    </li>
+                  ))}
                   {data.achievements.map((item, index) => (
                     <li key={index}>
                       <strong>{item.title}</strong>

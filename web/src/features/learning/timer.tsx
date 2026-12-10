@@ -33,7 +33,7 @@ type Plan = {
   next: Enrollment | null;
   daily_goal_minutes: number | null;
   activity: { today_minutes: number };
-  mission: { title: string; done: boolean };
+  mission: { title: string; done: boolean } | null;
 };
 
 function clock(seconds: number) {
@@ -246,9 +246,9 @@ export function FocusTimer({ lessonId }: { lessonId?: number }) {
               : `${plan.data.activity.today_minutes} minutes studied today`}
           </p>
           <p>
-            {plan.data.mission.done
-              ? "Today’s lesson goal is complete."
-              : plan.data.mission.title}
+            {plan.data.mission?.done
+              ? "Today’s mission is complete."
+              : (plan.data.mission?.title ?? "Choose a task for this session")}
           </p>
           {plan.data.next?.progress.resume_lesson_id ? (
             <Link

@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\V1\PlatformController;
 use App\Http\Controllers\Api\V1\PublicCourseController;
 use App\Http\Controllers\Api\V1\RecoveryController;
 use App\Http\Controllers\Api\V1\Student\CatalogueController;
+use App\Http\Controllers\Api\V1\Student\EngagementController;
 use App\Http\Controllers\Api\V1\Student\FocusController;
 use App\Http\Controllers\Api\V1\Student\LessonWorkController;
 use App\Http\Controllers\Api\V1\Student\StudyController;
@@ -104,6 +105,8 @@ Route::prefix('v1')->group(function (): void {
 
     Route::prefix('student')->middleware(['web', 'auth:web', CheckCredentialEpoch::class, RequireVerifiedEmail::class, 'can:onboarding.manage-own', 'throttle:120,1,student'])->group(function (): void {
         Route::get('/dashboard', [WorkspaceController::class, 'dashboard']);
+        Route::get('/engagement', [EngagementController::class, 'show']);
+        Route::post('/engagement/preferences', [EngagementController::class, 'preferences']);
         Route::get('/catalogue', [CatalogueController::class, 'index']);
         Route::get('/catalogue/{slug}', [CatalogueController::class, 'show']);
         Route::post('/catalogue/{slug}/enroll', [CatalogueController::class, 'enroll']);

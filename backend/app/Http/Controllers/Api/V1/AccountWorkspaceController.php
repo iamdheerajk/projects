@@ -32,7 +32,9 @@ class AccountWorkspaceController
             'provider' => 'portal.provider',
             default => abort(404),
         };
-        Gate::authorize($permission);
+        if ($portal !== 'projects' || ! request()->user()?->can('portal.admin')) {
+            Gate::authorize($permission);
+        }
 
         return $this->result(['allowed' => true]);
     }
@@ -49,6 +51,7 @@ class AccountWorkspaceController
                 'instructor' => $user->can('portal.instructor'),
                 'admin' => $user->can('portal.admin'),
                 'mentor' => $user->can('portal.mentor'),
+                'projects' => $user->can('portal.projects'),
             ]))),
         ]);
     }

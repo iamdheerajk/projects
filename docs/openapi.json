@@ -15905,6 +15905,576 @@
           }
         ]
       }
+    },
+    "/project-hub/marketplace": {
+      "get": {
+        "summary": "Browse available project opportunities",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Permission or verified skills required"
+          },
+          "404": {
+            "description": "Record absent or outside the workspace"
+          },
+          "409": {
+            "description": "Workflow state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "practice",
+                "portfolio",
+                "internal",
+                "client",
+                "team",
+                "paid"
+              ]
+            }
+          },
+          {
+            "name": "compensation",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "paid",
+                "unpaid"
+              ]
+            }
+          },
+          {
+            "name": "skill",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/project-hub/mine": {
+      "get": {
+        "summary": "List the learner’s applications and private portfolio evidence",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Permission or verified skills required"
+          },
+          "404": {
+            "description": "Record absent or outside the workspace"
+          },
+          "409": {
+            "description": "Workflow state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/project-hub/manage": {
+      "get": {
+        "summary": "List drafts and managed projects",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Permission or verified skills required"
+          },
+          "404": {
+            "description": "Record absent or outside the workspace"
+          },
+          "409": {
+            "description": "Workflow state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a project draft",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Permission or verified skills required"
+          },
+          "404": {
+            "description": "Record absent or outside the workspace"
+          },
+          "409": {
+            "description": "Workflow state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/project-hub/{project}": {
+      "get": {
+        "summary": "Read project requirements, milestone terms, and eligibility",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Permission or verified skills required"
+          },
+          "404": {
+            "description": "Record absent or outside the workspace"
+          },
+          "409": {
+            "description": "Workflow state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "parameters": [
+          {
+            "name": "project",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/project-hub/{project}/draft": {
+      "post": {
+        "summary": "Save an unpublished draft",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Permission or verified skills required"
+          },
+          "404": {
+            "description": "Record absent or outside the workspace"
+          },
+          "409": {
+            "description": "Workflow state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "parameters": [
+          {
+            "name": "project",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/project-hub/{project}/apply": {
+      "post": {
+        "summary": "Apply to a project using accepted terms",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Permission or verified skills required"
+          },
+          "404": {
+            "description": "Record absent or outside the workspace"
+          },
+          "409": {
+            "description": "Workflow state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "parameters": [
+          {
+            "name": "project",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "cover_note",
+                  "accept_terms"
+                ],
+                "properties": {
+                  "cover_note": {
+                    "type": "string",
+                    "maxLength": 3000
+                  },
+                  "portfolio_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uri"
+                  },
+                  "accept_terms": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/project-hub/{project}/manage/{action}": {
+      "post": {
+        "summary": "Run a confirmed project-management action",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Permission or verified skills required"
+          },
+          "404": {
+            "description": "Record absent or outside the workspace"
+          },
+          "409": {
+            "description": "Workflow state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "parameters": [
+          {
+            "name": "project",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "action",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "publish",
+                "close-applications",
+                "complete",
+                "team",
+                "application",
+                "task",
+                "pay",
+                "resolve-dispute",
+                "portfolio"
+              ]
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/project-hub/{project}/workspace": {
+      "get": {
+        "summary": "Read the role-scoped project workspace",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Permission or verified skills required"
+          },
+          "404": {
+            "description": "Record absent or outside the workspace"
+          },
+          "409": {
+            "description": "Workflow state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "parameters": [
+          {
+            "name": "project",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/project-hub/{project}/tasks/{task}/{action}": {
+      "post": {
+        "summary": "Move a task, comment, submit work, or review a deliverable",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Permission or verified skills required"
+          },
+          "404": {
+            "description": "Record absent or outside the workspace"
+          },
+          "409": {
+            "description": "Workflow state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "parameters": [
+          {
+            "name": "project",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "task",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "action",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "move",
+                "comment",
+                "submit",
+                "review"
+              ]
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "description": "Send a deliverable with JSON or multipart/form-data. Deliverable submissions require a stable operation_key UUID. Use files[] for private file attachments."
+      }
+    },
+    "/project-hub/{project}/disputes": {
+      "post": {
+        "summary": "Open a private project dispute",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Permission or verified skills required"
+          },
+          "404": {
+            "description": "Record absent or outside the workspace"
+          },
+          "409": {
+            "description": "Workflow state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "parameters": [
+          {
+            "name": "project",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/project-hub/{project}/files/{file}": {
+      "get": {
+        "summary": "Download a private project attachment",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Permission or verified skills required"
+          },
+          "404": {
+            "description": "Record absent or outside the workspace"
+          },
+          "409": {
+            "description": "Workflow state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "parameters": [
+          {
+            "name": "project",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "file",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
     }
   },
   "components": {

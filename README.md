@@ -35,3 +35,7 @@ See the [learning progress, rewards and recovery guide](docs/engagement.md).
 ## Automation and communications
 
 See the [Make.com scenario and delivery guide](docs/automation.md).
+
+## Project Hub
+
+See the [marketplace, management and compensation guide](docs/project-hub.md).

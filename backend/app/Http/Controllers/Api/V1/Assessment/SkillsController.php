@@ -30,7 +30,7 @@ class SkillsController
 
     public function projects(): JsonResponse
     {
-        return $this->result(DB::table('projects')->orderBy('title')->limit(200)->get(['id', 'title'])
+        return $this->result(DB::table('projects')->where('hub_enabled', false)->orderBy('title')->limit(200)->get(['id', 'title'])
             ->map(fn ($project) => (array) $project + [
                 'skill_ids' => DB::table('project_skills')->where('project_id', $project->id)->pluck('skill_id'),
             ]));
@@ -42,7 +42,7 @@ class SkillsController
             'skill_ids' => ['present', 'array', 'list', 'max:20'], 'skill_ids.*' => ['required', 'integer', 'distinct', 'exists:skills,id'],
         ]);
         DB::transaction(function () use ($request, $project, $fields, $audit): void {
-            abort_unless(DB::table('projects')->where('id', $project)->lockForUpdate()->first(), 404);
+            abort_unless(DB::table('projects')->where('hub_enabled', false)->where('id', $project)->lockForUpdate()->first(), 404);
             DB::table('project_skills')->where('project_id', $project)->delete();
             foreach ($fields['skill_ids'] as $skill) {
                 DB::table('project_skills')->insert(['project_id' => $project, 'skill_id' => $skill, 'created_at' => now(), 'updated_at' => now()]);

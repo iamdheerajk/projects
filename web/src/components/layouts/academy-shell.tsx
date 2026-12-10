@@ -149,7 +149,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   );
 }
 
-type Workspace = "student" | "instructor" | "admin" | "mentor";
+type Workspace = "student" | "instructor" | "admin" | "mentor" | "projects";
 
 const spaces = {
   student: {
@@ -190,6 +190,23 @@ const spaces = {
       { href: "/contact/", label: "Support", icon: CircleHelp },
     ],
   },
+  projects: {
+    label: "Project manager",
+    icon: FolderKanban,
+    links: [
+      {
+        href: "/project-manager/",
+        label: "Manage projects",
+        icon: FolderKanban,
+      },
+      {
+        href: "/project-manager/?new=1",
+        label: "Create project",
+        icon: ClipboardCheck,
+      },
+      { href: "/account/", label: "Account", icon: Settings },
+    ],
+  },
   instructor: {
     label: "Instructor portal",
     icon: PanelsTopLeft,
@@ -220,6 +237,7 @@ const spaces = {
         label: "Assessment reviews",
         icon: ClipboardCheck,
       },
+      { href: "/project-manager/", label: "Project Hub", icon: FolderKanban },
       { href: "/admin/project-skills/", label: "Project skills", icon: Braces },
       { href: "/admin/operations/", label: "Operations", icon: ShieldCheck },
       { href: "/admin/commerce/", label: "Commerce", icon: Receipt },

@@ -720,3 +720,46 @@ textarea.assessment-code {
 .review-row {
   justify-content: space-between;
 }
+
+.commerce-amounts {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 34rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.commerce-amounts > div,
+.commerce-order {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.commerce-amounts > div:last-child {
+  border-top: 1px solid var(--line);
+  padding-top: 0.5rem;
+  font-weight: 700;
+}
+
+@media print {
+  body:has(.commerce-receipt) * {
+    visibility: hidden;
+  }
+
+  body:has(.commerce-receipt) .commerce-receipt,
+  body:has(.commerce-receipt) .commerce-receipt * {
+    visibility: visible;
+  }
+
+  body:has(.commerce-receipt) .commerce-print-hide {
+    display: none;
+  }
+
+  .commerce-receipt {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    box-shadow: none;
+  }
+}

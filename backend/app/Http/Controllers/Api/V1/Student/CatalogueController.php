@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Student;
 
 use App\Services\EntitlementLedger;
+use App\Services\Payments\Razorpay;
 use App\Services\StudentLearning;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -81,6 +82,7 @@ class CatalogueController
         return $this->result([
             'course' => $course, 'modules' => $modules, 'action' => $action, 'progress' => $progress,
             'has_access' => $access !== null && $enrollment !== null, 'expires_at' => $access?->expires_at,
+            'checkout_available' => app(Razorpay::class)->allows($course->currency),
             'instructors' => DB::table('course_instructors')->join('users', 'users.id', '=', 'course_instructors.instructor_id')
                 ->where('course_id', $course->id)->whereNull('users.suspended_at')->get(['users.name']),
             'skills' => DB::table('course_skills')->join('skills', 'skills.id', '=', 'course_skills.skill_id')->where('course_id', $course->id)->pluck('skills.name'),

@@ -23,3 +23,7 @@ See the [lesson and Focus Zone operating notes](docs/learning-engine.md).
 ## Assessments
 
 See the [assessment and practical evidence guide](docs/assessment-engine.md).
+
+## Course commerce
+
+See the [Razorpay checkout and reconciliation guide](docs/commerce.md).

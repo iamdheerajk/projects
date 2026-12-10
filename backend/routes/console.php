@@ -6,6 +6,7 @@ use App\Services\AuthAudit;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Str;
 
 Artisan::command('inspire', function () {
@@ -33,3 +34,5 @@ Artisan::command('academy:grant-role {email} {role}', function (string $email, s
 
     return 0;
 })->purpose('Grant an Academy role from a trusted server console');
+
+Schedule::command('commerce:reconcile')->everyFiveMinutes()->withoutOverlapping(10);

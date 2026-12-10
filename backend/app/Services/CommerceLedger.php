@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\Payments\Money;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -78,12 +79,7 @@ class CommerceLedger
 
     private function minorUnits(string $amount): int
     {
-        if (! preg_match('/\A\d{1,12}(?:\.\d{1,2})?\z/', $amount)) {
-            throw new InvalidArgumentException('Expected a decimal amount with at most two fractional digits.');
-        }
-
-        [$whole, $fraction] = array_pad(explode('.', $amount), 2, '');
-        $cents = (int) $whole * 100 + (int) str_pad($fraction, 2, '0');
+        $cents = Money::minor($amount);
         if ($cents <= 0) {
             throw new InvalidArgumentException('Expected a positive amount.');
         }

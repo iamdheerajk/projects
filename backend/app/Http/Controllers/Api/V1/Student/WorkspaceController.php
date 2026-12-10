@@ -4,32 +4,30 @@ namespace App\Http\Controllers\Api\V1\Student;
 
 use App\Models\User;
 use App\Services\Assessment\AssignmentEvidence;
+use App\Services\Engagement\Engagement;
 use App\Services\LessonCompletion;
 use App\Services\StudentLearning;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class WorkspaceController
 {
     public function __construct(private StudentLearning $learning) {}
 
-    public function dashboard(Request $request): JsonResponse
+    public function dashboard(Request $request, Engagement $engagement): JsonResponse
     {
         $user = $request->user();
-        $activity = $this->activity($user);
-        $entries = DB::table('enrollments')->join('courses', 'courses.id', '=', 'enrollments.course_id')
-            ->where('enrollments.user_id', $user->id)->where('enrollments.status', 'active')
-            ->whereIn('courses.id', DB::table('course_entitlements')->where('user_id', $user->id)->where('status', 'granted')
-                ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))->select('course_id'))
-            ->where('courses.status', 'published')->where('courses.published_at', '<=', now())
+        $report = $engagement->report($user);
+        $entries = $this->learning->activeEnrollments($user->id)
             ->orderByDesc('enrollments.updated_at')->orderByDesc('enrollments.id')->limit(5)
             ->get(['enrollments.id', 'enrollments.status', 'enrollments.course_id', 'courses.slug', 'courses.title', 'courses.summary']);
         $next = $entries->map(fn ($entry) => $this->learning->libraryEntry($user->id, $entry))->first(fn ($entry) => $entry['progress']['resume_lesson_id']);
-        $today = now($user->profile?->timezone ?? 'UTC')->startOfDay()->utc();
-        $lessonDone = DB::table('lesson_progress')->join('enrollments', 'enrollments.id', '=', 'lesson_progress.enrollment_id')
-            ->where('enrollments.user_id', $user->id)->where('completed_at', '>=', $today)->exists();
+        $week = array_slice($report['calendar'], -7);
+        $activity = [
+            'week' => array_map(fn ($day) => ['date' => $day['date'], 'label' => $day['label'], 'value' => $day['minutes']], $week),
+            'today_minutes' => $week[6]['minutes'], 'streak' => $report['streak']['current'], 'timezone' => $report['timezone'],
+        ];
         $upcoming = $this->assignmentRows($user)->whereNotNull('assignments.due_at')->where('assignments.due_at', '>=', now())
             ->whereNotExists(fn ($q) => $q->from('submissions')->whereColumn('submissions.assignment_id', 'assignments.id')
                 ->whereColumn('submissions.enrollment_id', 'enrollments.id'))->orderBy('assignments.due_at')->limit(5)->get();
@@ -39,8 +37,9 @@ class WorkspaceController
             'next' => $next, 'activity' => $activity,
             'learning_totals' => DB::table('enrollments')->where('user_id', $user->id)->whereIn('status', ['active', 'completed'])
                 ->selectRaw('COUNT(*) AS enrolled, COUNT(CASE WHEN status = ? THEN 1 END) AS completed', ['completed'])->first(),
-            'mission' => ['title' => 'Complete a lesson today', 'done' => $lessonDone],
-            'daily_goal_minutes' => DB::table('student_onboarding')->where('user_id', $user->id)->value('daily_minutes'),
+            'mission' => $report['mission'],
+            'engagement' => ['xp' => $report['xp'], 'weekly' => $report['weekly'], 'badges' => $report['badges']->take(4)],
+            'daily_goal_minutes' => $report['settings']['has_daily_goal'] ? $report['settings']['daily_minutes'] : null,
             'deadlines' => $upcoming, 'recommended' => $this->learning->recommendations($user),
             'skills' => $this->skillsRows($user)->limit(4)->get(),
             'projects' => $this->projects()->limit(3)->get(),
@@ -69,7 +68,7 @@ class WorkspaceController
             'certificates' => DB::table('certificates')->join('courses', 'courses.id', '=', 'certificates.course_id')
                 ->where('certificates.user_id', $user->id)->whereNull('certificates.revoked_at')->orderByDesc('certificates.issued_at')
                 ->select('certificates.id', 'certificates.serial', 'certificates.issued_at', 'courses.title'),
-            'notifications' => DB::table('notifications')->where('user_id', $user->id)->orderByDesc('id')->select('id', 'title', 'body', 'created_at', 'read_at'),
+            'notifications' => DB::table('notifications')->where('user_id', $user->id)->orderByDesc('id')->select('id', 'type', 'title', 'body', 'created_at', 'read_at'),
             default => abort(404),
         };
 
@@ -140,50 +139,6 @@ class WorkspaceController
     {
         return DB::table('skill_evidence')->join('skills', 'skills.id', '=', 'skill_evidence.skill_id')
             ->where('user_id', $user->id)->orderByDesc('skill_evidence.id')->select('skill_evidence.id', 'skills.name as title', 'skill_evidence.title as description', 'skill_evidence.level', 'skill_evidence.verified_at');
-    }
-
-    private function activity(User $user): array
-    {
-        $timezone = $user->profile?->timezone ?? 'UTC';
-        $today = now($timezone)->startOfDay();
-        $from = $today->copy()->subDays(365)->utc();
-        $legacy = DB::table('learning_sessions')->join('enrollments', 'enrollments.id', '=', 'learning_sessions.enrollment_id')
-            ->where('enrollments.user_id', $user->id)->whereNull('learning_sessions.client_key')
-            ->whereColumn('ended_at', '>', 'started_at')->where('ended_at', '>=', $from)->get(['started_at', 'ended_at']);
-        $observed = DB::table('learning_activity')->join('learning_sessions', 'learning_sessions.id', '=', 'learning_activity.learning_session_id')
-            ->join('enrollments', 'enrollments.id', '=', 'learning_sessions.enrollment_id')->where('enrollments.user_id', $user->id)
-            ->where('learning_activity.ended_at', '>=', $from)->get(['learning_activity.started_at', 'learning_activity.ended_at']);
-        $sessions = $legacy->concat($observed)->sortBy('started_at');
-        $days = [];
-        $last = 0;
-        foreach ($sessions as $session) {
-            $start = max(Carbon::parse($session->started_at)->timestamp, $last);
-            $end = Carbon::parse($session->ended_at)->timestamp;
-            $last = max($end, $last);
-            for ($cursor = $start; $cursor < $end;) {
-                $local = Carbon::createFromTimestamp($cursor, $timezone);
-                $boundary = min($end, $local->copy()->startOfDay()->addDay()->timestamp);
-                $date = $local->toDateString();
-                $days[$date] = ($days[$date] ?? 0) + ($boundary - $cursor);
-                $cursor = $boundary;
-            }
-        }
-        $streak = 0;
-        $cursor = $today->copy();
-        if (empty($days[$cursor->toDateString()])) {
-            $cursor->subDay();
-        }
-        while (! empty($days[$cursor->toDateString()])) {
-            $streak++;
-            $cursor->subDay();
-        }
-        $week = [];
-        for ($offset = 6; $offset >= 0; $offset--) {
-            $date = $today->copy()->subDays($offset);
-            $week[] = ['date' => $date->toDateString(), 'label' => $date->format('D'), 'value' => intdiv($days[$date->toDateString()] ?? 0, 60)];
-        }
-
-        return ['week' => $week, 'today_minutes' => $week[6]['value'], 'streak' => $streak, 'timezone' => $timezone];
     }
 
     private function result(array $data): JsonResponse

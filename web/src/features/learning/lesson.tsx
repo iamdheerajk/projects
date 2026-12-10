@@ -162,6 +162,14 @@ function LessonScreen({ detail, id }: { detail: Detail; id: number }) {
   const section = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [initialPosition] = useState(detail.position_seconds);
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (hash !== "#mentor-support" && !/^#assignment-\d+$/.test(hash)) return;
+    const target = document.getElementById(hash.slice(1));
+    if (target instanceof HTMLDetailsElement) target.open = true;
+    target?.scrollIntoView({ block: "start" });
+    target?.querySelector("summary")?.focus({ preventScroll: true });
+  }, [id]);
   const path = `lessons/${id}`;
   const sync = useLessonSync(id, video, (update) => {
     client.setQueryData<Detail>(
@@ -177,6 +185,7 @@ function LessonScreen({ detail, id }: { detail: Detail; id: number }) {
     const previous = detail.progress.completed_ids.includes(id);
     if (!previous && update.progress.completed_ids.includes(id)) {
       void client.invalidateQueries({ queryKey: ["student", "dashboard"] });
+      void client.invalidateQueries({ queryKey: ["student", "engagement"] });
       void client.invalidateQueries({ queryKey: ["student", "library"] });
     }
   });
@@ -390,7 +399,11 @@ function LessonScreen({ detail, id }: { detail: Detail; id: number }) {
               </details>
             ))}
             {requirements.tasks.map((task) => (
-              <details className="learning-disclosure" key={task.id}>
+              <details
+                id={`assignment-${task.id}`}
+                className="learning-disclosure"
+                key={task.id}
+              >
                 <summary>
                   {task.kind === "practical"
                     ? "Practical challenge"
@@ -427,7 +440,7 @@ function LessonScreen({ detail, id }: { detail: Detail; id: number }) {
                 <p>No downloadable resources for this lesson.</p>
               )}
             </details>
-            <details className="learning-disclosure">
+            <details id="mentor-support" className="learning-disclosure">
               <summary>Mentor support</summary>
               <MentorSupport path={path} />
             </details>

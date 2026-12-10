@@ -14903,6 +14903,523 @@
           }
         }
       }
+    },
+    "/student/engagement": {
+      "get": {
+        "summary": "Read personal engagement and refresh earned rewards",
+        "responses": {
+          "200": {
+            "description": "Learning progress report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "timezone": {
+                          "type": "string"
+                        },
+                        "today": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "xp": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "mission": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "lesson",
+                                    "quiz",
+                                    "assignment",
+                                    "practical",
+                                    "minutes"
+                                  ]
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "done": {
+                                  "type": "boolean"
+                                },
+                                "lesson_id": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "title",
+                                "done",
+                                "lesson_id"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "streak": {
+                          "type": "object",
+                          "properties": {
+                            "current": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "longest": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "current",
+                            "longest"
+                          ]
+                        },
+                        "weekly": {
+                          "type": "object",
+                          "properties": {
+                            "done": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "target": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "starts_on": {
+                              "type": "string",
+                              "format": "date"
+                            },
+                            "ends_on": {
+                              "type": "string",
+                              "format": "date"
+                            }
+                          },
+                          "required": [
+                            "done",
+                            "target",
+                            "starts_on",
+                            "ends_on"
+                          ]
+                        },
+                        "badges": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "slug": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "awarded_at": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "slug",
+                              "title",
+                              "awarded_at"
+                            ]
+                          }
+                        },
+                        "calendar": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "date": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "minutes": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "outcomes": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "lessons": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "quizzes": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "submitted": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "approved": {
+                                "type": "integer",
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "date",
+                              "label",
+                              "minutes",
+                              "outcomes",
+                              "lessons",
+                              "quizzes",
+                              "submitted",
+                              "approved"
+                            ]
+                          }
+                        },
+                        "totals": {
+                          "type": "object",
+                          "properties": {
+                            "lesson": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "quiz": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "assignment": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "practical": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "accepted_work": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "skill": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "course": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "lesson",
+                            "quiz",
+                            "assignment",
+                            "practical",
+                            "accepted_work",
+                            "skill",
+                            "course"
+                          ]
+                        },
+                        "milestones": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "skill",
+                                  "course"
+                                ]
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "date": {
+                                "type": "string",
+                                "format": "date"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "title",
+                              "date"
+                            ]
+                          }
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "not_enrolled",
+                            "newly_enrolled",
+                            "active",
+                            "learning_regularly",
+                            "falling_behind",
+                            "inactive",
+                            "returning_learner",
+                            "course_completed"
+                          ]
+                        },
+                        "rules": {
+                          "type": "object",
+                          "properties": {
+                            "new_days": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "falling_behind_days": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "inactive_days": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "regular_days": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "returning_days": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "study_minutes": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "new_days",
+                            "falling_behind_days",
+                            "inactive_days",
+                            "regular_days",
+                            "returning_days",
+                            "study_minutes"
+                          ]
+                        },
+                        "recovery": {
+                          "type": "array",
+                          "items": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "const": "goal"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "minutes": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "title",
+                                  "minutes"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "const": "revision"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "lesson_id": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "assignment_id": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "title",
+                                  "lesson_id",
+                                  "assignment_id"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "resume",
+                                      "short",
+                                      "mentor"
+                                    ]
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "lesson_id": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "title",
+                                  "lesson_id"
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "settings": {
+                          "type": "object",
+                          "properties": {
+                            "reminders": {
+                              "type": "boolean"
+                            },
+                            "has_daily_goal": {
+                              "type": "boolean"
+                            },
+                            "daily_minutes": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "reminders",
+                            "has_daily_goal",
+                            "daily_minutes"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "timezone",
+                        "today",
+                        "xp",
+                        "mission",
+                        "streak",
+                        "weekly",
+                        "badges",
+                        "calendar",
+                        "totals",
+                        "milestones",
+                        "state",
+                        "rules",
+                        "recovery",
+                        "settings"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Browser session required"
+          },
+          "403": {
+            "description": "Verified workspace access required"
+          },
+          "429": {
+            "description": "Request limit reached"
+          }
+        }
+      }
+    },
+    "/student/engagement/preferences": {
+      "post": {
+        "summary": "Update personal learning goals and in-app reminder consent",
+        "parameters": [
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "daily_minutes": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 240
+                  },
+                  "weekly_outcomes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  },
+                  "reminders": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Preferences saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "saved": {
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "saved"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Browser session required"
+          },
+          "403": {
+            "description": "Verified workspace access required"
+          },
+          "429": {
+            "description": "Request limit reached"
+          },
+          "419": {
+            "description": "Session CSRF token invalid or expired"
+          },
+          "422": {
+            "description": "Invalid learning preferences"
+          }
+        }
+      }
     }
   },
   "components": {

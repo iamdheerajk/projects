@@ -54,6 +54,7 @@ export type Row = {
   description?: string | null;
   body?: string | null;
   serial?: string;
+  type?: string;
   level?: "self_declared" | "assessed" | "verified";
   created_at?: string;
   read_at?: string | null;
@@ -188,6 +189,7 @@ export function StudentPager({
 export const links = {
   explore: "/student/explore/",
   library: "/student/library/",
+  progress: "/student/progress/",
   focus: "/student/focus/",
   course: (slug: string) =>
     `/student/explore/?course=${encodeURIComponent(slug)}`,

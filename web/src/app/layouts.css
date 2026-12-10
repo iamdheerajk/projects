@@ -763,3 +763,88 @@ textarea.assessment-code {
     box-shadow: none;
   }
 }
+
+.engagement-scoreboard {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  padding: var(--space-4);
+  color: var(--ink);
+  background: var(--surface-alt);
+  border-radius: var(--radius-md);
+}
+
+.engagement-scoreboard dt {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.engagement-scoreboard dd {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  margin: 0;
+}
+
+.engagement-calendar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--target), 1fr));
+  gap: var(--space-2);
+}
+
+.engagement-calendar button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 4.25rem;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+}
+
+.engagement-calendar button strong {
+  color: var(--ink);
+  font-size: var(--text-base);
+}
+
+.engagement-calendar button[data-study] {
+  background: var(--accent-soft);
+}
+
+.engagement-calendar button[data-outcomes] {
+  color: var(--success);
+  background: var(--success-soft);
+}
+
+.engagement-calendar button[aria-pressed="true"] {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.engagement-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.engagement-badges li {
+  padding: var(--space-1) var(--space-3);
+  color: var(--primary);
+  background: var(--accent-soft);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+}
+
+.engagement-outcomes > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.engagement-outcomes dd {
+  font-weight: var(--weight-bold);
+  margin: 0;
+}

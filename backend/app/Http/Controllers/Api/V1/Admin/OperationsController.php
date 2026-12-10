@@ -17,7 +17,7 @@ class OperationsController
 {
     private const TABLES = [
         'enrollments' => ['enrollments', ['id', 'user_id', 'course_id', 'status', 'enrolled_at']],
-        'orders' => ['orders', ['id', 'user_id', 'status', 'currency', 'total', 'created_at']],
+        'orders' => ['orders', ['id', 'user_id', 'status', 'currency', 'total', 'gateway_mode', 'created_at']],
         'payments' => ['payments', ['id', 'order_id', 'provider', 'external_id', 'amount', 'status', 'created_at']],
         'announcements' => ['announcements', ['id', 'title', 'body', 'published_at', 'expires_at']],
         'assessments' => ['submissions', ['id', 'assignment_id', 'enrollment_id', 'attempt_number', 'status', 'submitted_at', 'response']],
@@ -108,7 +108,8 @@ class OperationsController
             $fields = $request->validate(['id' => ['required', 'integer'], 'confirm' => ['required', 'accepted']]);
             $row = DB::table('enrollments')->lockForUpdate()->find($fields['id']);
             abort_unless($row, 404);
-            abort_if($row->status === 'completed', 409);
+            abort_if($row->status === 'completed' || DB::table('course_access_sources')->where('user_id', $row->user_id)
+                ->where('course_id', $row->course_id)->where('source', 'razorpay')->exists(), 409, 'Use Commerce to manage purchase-linked access.');
             DB::table('enrollments')->where('id', $row->id)->update(['status' => 'cancelled', 'updated_at' => now()]);
 
             return $row->id;
@@ -231,7 +232,7 @@ class OperationsController
         $fields = $request->validate(['id' => ['required', 'integer'], 'confirm' => ['required', 'accepted'], 'operation' => ['required', Rule::in(['cancel'])]]);
         $row = DB::table('orders')->lockForUpdate()->find($fields['id']);
         abort_unless($row, 404);
-        abort_unless($row->status === 'pending' && ! DB::table('payments')->where('order_id', $row->id)->exists(), 409);
+        abort_unless(! $row->gateway_mode && $row->status === 'pending' && ! DB::table('payments')->where('order_id', $row->id)->exists(), 409);
         DB::table('orders')->where('id', $row->id)->update(['status' => 'cancelled', 'updated_at' => now()]);
 
         return $row->id;

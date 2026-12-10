@@ -7,6 +7,7 @@ import {
   Bell,
   BriefcaseBusiness,
   CircleHelp,
+  Receipt,
   ClipboardCheck,
   Compass,
   FolderKanban,
@@ -155,6 +156,7 @@ const spaces = {
     links: [
       { href: "/student/", label: "Dashboard", icon: LayoutDashboard },
       { href: "/student/library/", label: "My Learning", icon: BookOpen },
+      { href: "/student/orders/", label: "Purchase history", icon: Receipt },
       { href: "/student/explore/", label: "Explore Courses", icon: Compass },
       { href: "/student/focus/", label: "Focus Zone", icon: Timer },
       {
@@ -208,6 +210,7 @@ const spaces = {
       },
       { href: "/admin/project-skills/", label: "Project skills", icon: Braces },
       { href: "/admin/operations/", label: "Operations", icon: ShieldCheck },
+      { href: "/admin/commerce/", label: "Commerce", icon: Receipt },
       { href: "/admin/mentor/", label: "Lesson support", icon: CircleHelp },
     ],
   },

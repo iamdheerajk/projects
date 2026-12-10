@@ -307,7 +307,8 @@ function settingValue(value: Cell) {
 }
 function editable(resource: Resource, row: RecordRow) {
   if (resource === "enrollments") return row.status === "active";
-  if (resource === "orders") return row.status === "pending";
+  if (resource === "orders")
+    return row.status === "pending" && !row.gateway_mode;
   if (resource === "assessments")
     return ["submitted", "pending", "pending_review", "reviewed"].includes(
       String(row.status),
@@ -345,8 +346,8 @@ function Records({ resource }: { resource: Resource }) {
         <h2>{labels[resource]}</h2>
         {resource === "payments" && (
           <p>
-            Review recorded captures. Payment-provider calls and refunds are
-            handled outside this portal.
+            Review recorded payment attempts. Open Commerce to reconcile
+            Razorpay orders or review refund requests.
           </p>
         )}
         {resource === "video-assets" && (

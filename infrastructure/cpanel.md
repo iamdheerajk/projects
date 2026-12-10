@@ -29,3 +29,9 @@ media, the Cloudflare Worker delivers authorized HLS, and a workstation or
 dedicated server runs FFmpeg. Keep `VIDEO_WORKER_ENABLED=false` on cPanel and
 configure the same-site frontend and API, browser upload CORS, and playback
 hostname as described in the [video operating guide](../video-pipeline/README.md).
+
+## Razorpay checkout
+
+The static web export opens Razorpay Standard Checkout. Laravel creates and
+reconciles orders and receives the signed HTTPS webhook. Configure secrets,
+outbound HTTPS and the Laravel scheduler using the [commerce guide](../docs/commerce.md).

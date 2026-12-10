@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { CourseCheckout } from "@/features/commerce/checkout";
 import { Tabs } from "@/components/ui/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import { Button, Dropdown, Field } from "@/components/ui/controls";
@@ -45,6 +46,7 @@ type Detail = {
     "purchase" | "enroll" | "start" | "continue" | "completed" | "unavailable";
   progress: Progress;
   has_access: boolean;
+  checkout_available: boolean;
   expires_at: string | null;
   instructors: { name: string }[];
   skills: string[];
@@ -248,7 +250,10 @@ function CourseDetails({ slug }: { slug: string }) {
                       Purchase
                     </Button>
                   </div>
-                  {purchase && (
+                  {purchase && detail.checkout_available && (
+                    <CourseCheckout slug={slug} />
+                  )}
+                  {purchase && !detail.checkout_available && (
                     <>
                       <p>
                         Online checkout is unavailable. You can request course

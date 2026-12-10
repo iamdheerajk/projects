@@ -111,6 +111,12 @@ export default async function CoursePage({ params }: Props) {
           aria-labelledby="course-interest-title"
         >
           <h2 id="course-interest-title">Interested in this course?</h2>
+          <Link
+            className={buttonClass("primary")}
+            href={`/student/explore/?course=${encodeURIComponent(course.slug)}`}
+          >
+            View course access
+          </Link>
           <p>
             Request an update about availability. This doesn’t reserve a place.
           </p>

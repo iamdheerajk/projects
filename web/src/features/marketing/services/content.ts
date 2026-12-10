@@ -213,12 +213,12 @@ export const information: Record<string, Page> = {
       "Information about refunds and how to ask for billing support.",
     sections: [
       {
-        heading: "Current payment availability",
-        body: "This website does not take payments or enroll learners in paid courses. Registration, newsletter subscriptions, and expressions of interest do not incur a charge.",
+        heading: "Online course purchases",
+        body: "Where checkout is available, a course purchase is a one-time payment. Your order shows the final price and access duration before you pay.",
       },
       {
-        heading: "If you paid for an offering",
-        body: "If you purchased through a separate arrangement, refer to the terms supplied when you paid and your applicable legal rights. Contact us with the offering name, purchase date, and transaction reference. Keep full card and banking details private.",
+        heading: "Requesting a refund",
+        body: "Open the order in Purchase history and submit a refund request. Billing reviews requests under the terms supplied at purchase and your applicable legal rights. A confirmed full refund removes access from that purchase. A partial refund keeps the original access period. Other valid grants continue to apply.",
       },
     ],
     action: { label: "Contact billing support", href: "/contact/" },

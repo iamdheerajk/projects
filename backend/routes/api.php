@@ -10,6 +10,9 @@ use App\Http\Controllers\Api\V1\Assessment\AssignmentController;
 use App\Http\Controllers\Api\V1\Assessment\QuizController;
 use App\Http\Controllers\Api\V1\Assessment\ReviewController;
 use App\Http\Controllers\Api\V1\Assessment\SkillsController;
+use App\Http\Controllers\Api\V1\Commerce\AdminCommerceController;
+use App\Http\Controllers\Api\V1\Commerce\CheckoutController;
+use App\Http\Controllers\Api\V1\Commerce\WebhookController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\LessonSupportController;
 use App\Http\Controllers\Api\V1\MarketingController;
@@ -27,6 +30,7 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\CheckAbilities;
 
 Route::prefix('v1')->group(function (): void {
+    Route::post('/webhooks/razorpay', WebhookController::class)->middleware('throttle:240,1,razorpay-webhooks');
     Route::get('/health', HealthController::class)->name('api.v1.health');
     Route::get('/courses', [PublicCourseController::class, 'index'])->name('api.v1.courses');
     Route::get('/courses/{slug}', [PublicCourseController::class, 'show'])->name('api.v1.course');
@@ -74,6 +78,13 @@ Route::prefix('v1')->group(function (): void {
         });
         Route::prefix('admin')->middleware('can:portal.admin')->group(function (): void {
             Route::get('/dashboard', [AdminController::class, 'dashboard']);
+            Route::get('/commerce/refunds', [AdminCommerceController::class, 'refunds']);
+            Route::post('/commerce/refunds/{refund}', [AdminCommerceController::class, 'decide'])->whereNumber('refund')->middleware('throttle:15,1,commerce-refunds');
+            Route::post('/commerce/orders/{order}/reconcile', [AdminCommerceController::class, 'reconcile'])->whereNumber('order')->middleware('throttle:15,1,commerce-reconcile');
+            Route::get('/commerce/coupons', [AdminCommerceController::class, 'coupons']);
+            Route::post('/commerce/coupons', [AdminCommerceController::class, 'saveCoupon']);
+            Route::post('/commerce/coupons/{coupon}/disable', [AdminCommerceController::class, 'disableCoupon'])->whereNumber('coupon');
+            Route::post('/commerce/access', [AdminCommerceController::class, 'access']);
             Route::get('/project-skill-tags', [SkillsController::class, 'projects']);
             Route::get('/project-skill-tags/options', [SkillsController::class, 'options']);
             Route::post('/project-skill-tags/{project}', [SkillsController::class, 'tag'])->whereNumber('project');
@@ -97,6 +108,14 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/catalogue/{slug}', [CatalogueController::class, 'show']);
         Route::post('/catalogue/{slug}/enroll', [CatalogueController::class, 'enroll']);
         Route::post('/catalogue/{slug}/purchase-interest', [CatalogueController::class, 'purchaseInterest'])->middleware('throttle:10,1,student-purchase');
+        Route::post('/checkout/{slug}/quote', [CheckoutController::class, 'quote'])->middleware('throttle:20,1,checkout-quote');
+        Route::post('/checkout/{slug}/order', [CheckoutController::class, 'place'])->middleware('throttle:10,1,checkout-order');
+        Route::get('/orders', [CheckoutController::class, 'history']);
+        Route::get('/orders/{order}', [CheckoutController::class, 'show'])->whereNumber('order');
+        Route::post('/orders/{order}/reconcile', [CheckoutController::class, 'refresh'])->whereNumber('order')->middleware('throttle:10,1,checkout-refresh');
+        Route::post('/orders/{order}/cancel', [CheckoutController::class, 'cancel'])->whereNumber('order');
+        Route::post('/orders/{order}/verify', [CheckoutController::class, 'verify'])->whereNumber('order')->middleware('throttle:20,1,checkout-callback');
+        Route::post('/orders/{order}/refunds', [CheckoutController::class, 'refund'])->whereNumber('order')->middleware('throttle:6,1,checkout-refund');
         Route::get('/library', [StudyController::class, 'library']);
         Route::get('/lessons/{lesson}', [StudyController::class, 'lesson'])->whereNumber('lesson');
         Route::post('/lessons/{lesson}/start', [StudyController::class, 'start'])->whereNumber('lesson');

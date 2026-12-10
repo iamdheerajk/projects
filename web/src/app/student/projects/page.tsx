@@ -1,5 +1,10 @@
-import { StudentPanel } from "@/features/student/panels";
+import { Suspense } from "react";
+import { ProjectHub } from "@/features/projects/marketplace";
 
 export default function Page() {
-  return <StudentPanel panel="projects" />;
+  return (
+    <Suspense fallback={<p role="status">Loading Project Hub…</p>}>
+      <ProjectHub />
+    </Suspense>
+  );
 }

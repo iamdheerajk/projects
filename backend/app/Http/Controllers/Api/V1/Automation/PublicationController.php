@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Automation;
 
 use App\Events\AutomationOccurred;
 use App\Services\AdminAudit;
+use App\Services\Projects\ProjectHub;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,11 @@ final class PublicationController
     {
         $record = DB::table($table)->lockForUpdate()->find($id);
         abort_unless($record, 404);
+        if ($table === 'projects' && $record->hub_enabled) {
+            app(ProjectHub::class)->publish($record);
+
+            return;
+        }
         if ($record->status === 'published') {
             return;
         }
@@ -54,6 +60,7 @@ final class PublicationController
         $candidate = DB::table('project_applications')->find($id);
         abort_unless($candidate, 404);
         $project = DB::table('projects')->lockForUpdate()->find($candidate->project_id);
+        abort_if($project->hub_enabled, 409, 'Select a team through Project Hub.');
         $row = DB::table('project_applications')->lockForUpdate()->find($id);
         if ($row?->status === 'selected') {
             return;
@@ -67,6 +74,11 @@ final class PublicationController
     {
         $project = DB::table('projects')->lockForUpdate()->find($id);
         abort_unless($project, 404);
+        if ($project->hub_enabled) {
+            app(ProjectHub::class)->complete($project);
+
+            return;
+        }
         if ($project->status === 'completed') {
             return;
         }

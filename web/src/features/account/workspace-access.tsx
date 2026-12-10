@@ -12,7 +12,7 @@ export function WorkspaceAccess({
   portal,
   children,
 }: {
-  portal: "student" | "instructor" | "admin" | "mentor";
+  portal: "student" | "instructor" | "admin" | "mentor" | "projects";
   children: ReactNode;
 }) {
   const [status, setStatus] = useState("loading");

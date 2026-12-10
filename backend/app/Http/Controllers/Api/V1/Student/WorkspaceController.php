@@ -64,7 +64,7 @@ class WorkspaceController
                 ])
                 ->orderByRaw('assignments.due_at IS NULL')->orderBy('assignments.due_at')->orderBy('assignments.id'),
             'skills' => $this->skillsRows($user),
-            'projects' => $this->projects(),
+            'projects' => $this->projects()->when($request->boolean('legacy'), fn ($query) => $query->where('hub_enabled', false)),
             'career' => $this->careerPanel(),
             'certificates' => DB::table('certificates')->join('courses', 'courses.id', '=', 'certificates.course_id')
                 ->where('certificates.user_id', $user->id)->whereNull('certificates.revoked_at')->orderByDesc('certificates.issued_at')

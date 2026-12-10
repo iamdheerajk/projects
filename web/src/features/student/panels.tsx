@@ -139,16 +139,24 @@ function Entry({
   );
 }
 
-export function StudentPanel({ panel }: { panel: Panel }) {
+export function StudentPanel({
+  panel,
+  legacy = false,
+}: {
+  panel: Panel;
+  legacy?: boolean;
+}) {
   const [page, setPage] = useState(1);
   const query = useStudent<{ entries: Page<Row> }>(
     `panels/${panel}`,
-    `?page=${page}`,
+    `?page=${page}${legacy ? "&legacy=1" : ""}`,
   );
   const records = query.data?.entries;
   return (
     <div className="student-stack">
-      <h1 className="page-title">{panelTitles[panel]}</h1>
+      <h1 className="page-title">
+        {legacy ? "Previously published projects" : panelTitles[panel]}
+      </h1>
       {panel === "skills" && <DeclareSkill />}
       <QueryState
         pending={query.isPending}

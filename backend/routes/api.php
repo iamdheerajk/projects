@@ -21,6 +21,9 @@ use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\LessonSupportController;
 use App\Http\Controllers\Api\V1\MarketingController;
 use App\Http\Controllers\Api\V1\PlatformController;
+use App\Http\Controllers\Api\V1\Projects\ManagementController as ProjectManagementController;
+use App\Http\Controllers\Api\V1\Projects\ProjectController;
+use App\Http\Controllers\Api\V1\Projects\WorkspaceController as ProjectWorkspaceController;
 use App\Http\Controllers\Api\V1\PublicCourseController;
 use App\Http\Controllers\Api\V1\RecoveryController;
 use App\Http\Controllers\Api\V1\Student\CatalogueController;
@@ -65,6 +68,20 @@ Route::prefix('v1')->group(function (): void {
     Route::post('/auth/reset-password', [RecoveryController::class, 'reset'])->middleware('throttle:6,1,reset');
 
     Route::middleware(['web', 'auth:web', CheckCredentialEpoch::class, RequireVerifiedEmail::class, 'throttle:120,1,staff'])->group(function (): void {
+        Route::prefix('project-hub')->group(function (): void {
+            Route::get('/marketplace', [ProjectController::class, 'marketplace']);
+            Route::get('/mine', [ProjectController::class, 'mine']);
+            Route::get('/manage', [ProjectController::class, 'manageIndex']);
+            Route::post('/manage', [ProjectController::class, 'save']);
+            Route::get('/{project}', [ProjectController::class, 'show'])->whereNumber('project');
+            Route::post('/{project}/draft', [ProjectController::class, 'save'])->whereNumber('project');
+            Route::post('/{project}/apply', [ProjectController::class, 'apply'])->whereNumber('project');
+            Route::post('/{project}/manage/{action}', [ProjectManagementController::class, 'change'])->whereNumber('project');
+            Route::get('/{project}/workspace', [ProjectWorkspaceController::class, 'show'])->whereNumber('project');
+            Route::post('/{project}/tasks/{task}/{action}', [ProjectWorkspaceController::class, 'taskAction'])->whereNumber(['project', 'task']);
+            Route::post('/{project}/disputes', [ProjectWorkspaceController::class, 'dispute'])->whereNumber('project');
+            Route::get('/{project}/files/{file}', [ProjectWorkspaceController::class, 'download'])->whereNumber(['project', 'file']);
+        });
         Route::prefix('reviews')->group(function (): void {
             Route::get('/', [ReviewController::class, 'queue']);
             Route::get('/assignments/{submission}', [ReviewController::class, 'assignment'])->whereNumber('submission');

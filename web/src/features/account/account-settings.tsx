@@ -140,7 +140,9 @@ export function AccountSettings() {
                 <Link
                   key={portal}
                   className="text-link capitalize"
-                  href={`/${portal}/`}
+                  href={
+                    portal === "projects" ? "/project-manager/" : `/${portal}/`
+                  }
                 >
                   {portal} workspace
                 </Link>

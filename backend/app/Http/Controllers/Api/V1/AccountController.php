@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Events\AutomationOccurred;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AccessControl;
 use App\Services\AuthAudit;
+use App\Services\Automation\Preferences;
 use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
@@ -31,6 +33,7 @@ class AccountController extends Controller
             'email' => ['required', 'email:rfc', 'max:254', 'unique:users,email'],
             'password' => [...$this->passwordRules(), Password::min(12)],
             'terms' => ['required', 'accepted'],
+            'academy_updates' => ['sometimes', 'boolean'],
         ]);
 
         try {
@@ -38,6 +41,10 @@ class AccountController extends Controller
                 $user = User::create(collect($credentials)->only(['name', 'email', 'password'])->all());
                 app(AccessControl::class)->grant($user, 'student');
                 app(AuthAudit::class)->record($user, 'auth.registered');
+                if ($credentials['academy_updates'] ?? false) {
+                    app(Preferences::class)->change($user->id, 'in_app', 'academy_updates', true);
+                }
+                event(new AutomationOccurred('student.registered', (string) $user->id, $user->id));
 
                 return $user;
             });

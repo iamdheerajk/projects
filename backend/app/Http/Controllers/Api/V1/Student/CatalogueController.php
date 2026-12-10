@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Student;
 
+use App\Events\AutomationOccurred;
 use App\Services\EntitlementLedger;
 use App\Services\Payments\Razorpay;
 use App\Services\StudentLearning;
@@ -109,6 +110,7 @@ class CatalogueController
             if (! $existing) {
                 DB::table('enrollments')->insert(['course_id' => $course->id, 'user_id' => $user->id, 'status' => 'active',
                     'enrolled_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+                event(new AutomationOccurred('course.enrolled', "{$user->id}:{$course->id}", $user->id, ['course_id' => $course->id]));
             }
         }, attempts: 3);
 

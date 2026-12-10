@@ -31,3 +31,7 @@ See the [Razorpay checkout and reconciliation guide](docs/commerce.md).
 ## Student engagement
 
 See the [learning progress, rewards and recovery guide](docs/engagement.md).
+
+## Automation and communications
+
+See the [Make.com scenario and delivery guide](docs/automation.md).

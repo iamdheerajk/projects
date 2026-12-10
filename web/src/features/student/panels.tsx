@@ -93,6 +93,9 @@ function Entry({
       {row.description && (
         <p className="whitespace-pre-wrap">{row.description}</p>
       )}
+      {row.kind === "internship" && (
+        <p className="ui-hint">Internship opportunity</p>
+      )}
       {row.body && <p className="whitespace-pre-wrap">{row.body}</p>}
       {row.serial && <p>Certificate serial: {row.serial}</p>}
       {panel === "notifications" && (
@@ -158,9 +161,16 @@ export function StudentPanel({ panel }: { panel: Panel }) {
             <div className="content-stack">
               {records.data.map((row) =>
                 panel === "assignments" ? (
-                  <AssignmentCard key={row.id} row={row} />
+                  <AssignmentCard
+                    key={`${row.kind ?? panel}:${row.id}`}
+                    row={row}
+                  />
                 ) : (
-                  <Entry key={row.id} row={row} panel={panel} />
+                  <Entry
+                    key={`${row.kind ?? panel}:${row.id}`}
+                    row={row}
+                    panel={panel}
+                  />
                 ),
               )}
             </div>

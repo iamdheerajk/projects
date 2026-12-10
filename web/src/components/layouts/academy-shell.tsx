@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   Award,
+  Workflow,
   ChartNoAxesColumnIncreasing,
   Bell,
   BriefcaseBusiness,
@@ -181,6 +182,11 @@ const spaces = {
       { href: "/student/notifications/", label: "Notifications", icon: Bell },
       { href: "/account/#profile", label: "Profile", icon: UserRound },
       { href: "/account/#security", label: "Settings", icon: Settings },
+      {
+        href: "/communication-preferences/",
+        label: "Communication preferences",
+        icon: Bell,
+      },
       { href: "/contact/", label: "Support", icon: CircleHelp },
     ],
   },
@@ -217,6 +223,7 @@ const spaces = {
       { href: "/admin/project-skills/", label: "Project skills", icon: Braces },
       { href: "/admin/operations/", label: "Operations", icon: ShieldCheck },
       { href: "/admin/commerce/", label: "Commerce", icon: Receipt },
+      { href: "/admin/automation/", label: "Automation", icon: Workflow },
       { href: "/admin/mentor/", label: "Lesson support", icon: CircleHelp },
     ],
   },

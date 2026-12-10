@@ -60,6 +60,12 @@ export function AdminDashboard() {
         >
           Operations
         </Link>
+        <Link
+          href="/admin/automation/"
+          className="ui-button ui-button--secondary"
+        >
+          Automation
+        </Link>
       </nav>
       <Feedback error={error} />
       {loading && <p role="status">Loading dashboard…</p>}

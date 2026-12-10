@@ -2,6 +2,7 @@
 
 namespace App\Services\Assessment;
 
+use App\Events\AutomationOccurred;
 use App\Services\LessonCompletion;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
@@ -119,6 +120,8 @@ final class QuizAttempts
         }
         $score = intdiv($answers->where('is_correct', true)->count() * 100, $answers->count());
         DB::table('quiz_attempts')->where('id', $attempt)->update(['score' => $score, 'updated_at' => now()]);
+        $quiz = DB::table('quiz_attempts')->where('id', $attempt)->value('quiz_id');
+        event(new AutomationOccurred('quiz.completed', (string) $attempt, $enrollment->user_id, ['quiz_id' => $quiz, 'attempt_id' => $attempt]));
         $this->completion->reconcile($lesson, $enrollment);
     }
 

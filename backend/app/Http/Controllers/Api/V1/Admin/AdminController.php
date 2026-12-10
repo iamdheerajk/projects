@@ -35,7 +35,7 @@ class AdminController
         $activity = DB::table('audit_logs')->leftJoin('users', 'users.id', '=', 'audit_logs.actor_id')->orderByDesc('audit_logs.id')->limit(12)
             ->get(['audit_logs.id', 'action', 'subject_type', 'subject_identifier', 'audit_logs.created_at', 'users.name as actor']);
         $automation = DB::table('automation_events')->selectRaw('COUNT(*) as total, COUNT(processed_at) as processed')->first();
-        $automation->failed_deliveries = DB::table('webhook_deliveries')->where('status', 'failed')->count();
+        $automation->failed_deliveries = DB::table('delivery_logs')->where('status', 'failed')->count();
 
         return $this->result([
             'students' => $total, 'active_students' => $active, 'inactive_students' => $total - $active,

@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments;
 
+use App\Events\AutomationOccurred;
 use App\Services\EntitlementLedger;
 use DateTimeInterface;
 use Illuminate\Database\Query\Builder;
@@ -50,6 +51,7 @@ final class AccessSources
         ]);
         $this->activateEnrollment($order->user_id, $item->course_id);
         $this->project($order->user_id, $item->course_id, 'razorpay-order:'.$order->id, 'Verified Razorpay capture');
+        event(new AutomationOccurred('course.purchased', (string) $order->id, $order->user_id, ['course_id' => $item->course_id, 'order_id' => $order->id]));
     }
 
     public function fullyRefunded(object $order, object $item): void
@@ -96,6 +98,7 @@ final class AccessSources
                 'user_id' => $user, 'course_id' => $course, 'status' => 'active',
                 'enrolled_at' => now(), 'created_at' => now(), 'updated_at' => now(),
             ]);
+            event(new AutomationOccurred('course.enrolled', "$user:$course", $user, ['course_id' => $course]));
         } else {
             $query->where('status', 'cancelled')->update(['status' => 'active', 'updated_at' => now()]);
         }

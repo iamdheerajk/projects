@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Student;
 
+use App\Events\AutomationOccurred;
 use App\Models\User;
 use App\Services\Assessment\AssignmentEvidence;
 use App\Services\Engagement\Engagement;
@@ -64,7 +65,7 @@ class WorkspaceController
                 ->orderByRaw('assignments.due_at IS NULL')->orderBy('assignments.due_at')->orderBy('assignments.id'),
             'skills' => $this->skillsRows($user),
             'projects' => $this->projects(),
-            'career' => $this->career()->addSelect('body'),
+            'career' => $this->careerPanel(),
             'certificates' => DB::table('certificates')->join('courses', 'courses.id', '=', 'certificates.course_id')
                 ->where('certificates.user_id', $user->id)->whereNull('certificates.revoked_at')->orderByDesc('certificates.issued_at')
                 ->select('certificates.id', 'certificates.serial', 'certificates.issued_at', 'courses.title'),
@@ -93,11 +94,12 @@ class WorkspaceController
                 return $this->result(['submitted' => true]);
             }
             abort_if($row->due_at && Carbon::parse($row->due_at)->isPast(), 409);
-            DB::table('submissions')->insert([
+            $submission = DB::table('submissions')->insertGetId([
                 'assignment_id' => $assignment, 'enrollment_id' => $row->enrollment_id, 'attempt_number' => 1,
                 'status' => 'submitted', 'response' => $input['response'], 'submitted_at' => now(), 'created_at' => now(), 'updated_at' => now(),
             ]);
 
+            event(new AutomationOccurred('assignment.submitted', (string) $submission, $user->id, ['assignment_id' => $assignment, 'submission_id' => $submission]));
             [$lesson, $enrollment] = $this->learning->requireLesson($user, $row->lesson_id);
 
             return $this->result(['submitted' => true] + $completion->reconcile($lesson, $enrollment));
@@ -133,6 +135,17 @@ class WorkspaceController
     private function career()
     {
         return DB::table('career_content')->where('status', 'published')->orderByDesc('id')->select('id', 'title', 'slug');
+    }
+
+    private function careerPanel()
+    {
+        $content = DB::table('career_content')->where('status', 'published')
+            ->selectRaw("id, title, body, 'article' as kind, updated_at");
+        $internships = DB::table('opportunities')->join('internships', 'internships.opportunity_id', '=', 'opportunities.id')
+            ->where('opportunities.status', 'published')->where(fn ($q) => $q->whereNull('deadline')->orWhere('deadline', '>', now()))
+            ->selectRaw("internships.id, opportunities.title, opportunities.description as body, 'internship' as kind, opportunities.updated_at");
+
+        return DB::query()->fromSub($content->unionAll($internships), 'career_updates')->orderByDesc('updated_at')->orderByDesc('id')->orderBy('kind');
     }
 
     private function skillsRows(User $user)

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\AutomationOccurred;
 use App\Services\Assessment\AssignmentEvidence;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -67,13 +68,19 @@ final class LessonCompletion
         $evidence = $this->evidence($lesson, $enrollment, $progress);
         if ($progress && ! $progress->completed_at && $evidence['content_done'] && $evidence['checks_done'] && $evidence['tasks_done']) {
             $row->update(['completed_at' => now(), 'updated_at' => now()]);
+            event(new AutomationOccurred('lesson.completed', "{$enrollment->id}:{$lesson->id}", $enrollment->user_id,
+                ['course_id' => $lesson->course_id, 'lesson_id' => $lesson->id]));
         }
         $course = $this->learning->progress($enrollment, $lesson->course_id);
         $complete = $course['total'] > 0 && $course['completed'] === $course['total'];
-        DB::table('enrollments')->where('id', $enrollment->id)->where('status', 'active')
+        $changed = DB::table('enrollments')->where('id', $enrollment->id)->where('status', 'active')
             ->update($complete
                 ? ['status' => 'completed', 'completed_at' => $enrollment->completed_at ?? now(), 'updated_at' => now()]
                 : ['updated_at' => now()]);
+
+        if ($complete && $changed) {
+            event(new AutomationOccurred('course.completed', (string) $enrollment->id, $enrollment->user_id, ['course_id' => $lesson->course_id]));
+        }
 
         return ['progress' => $course, 'completion' => $evidence];
     }

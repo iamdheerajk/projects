@@ -10,6 +10,10 @@ use App\Http\Controllers\Api\V1\Assessment\AssignmentController;
 use App\Http\Controllers\Api\V1\Assessment\QuizController;
 use App\Http\Controllers\Api\V1\Assessment\ReviewController;
 use App\Http\Controllers\Api\V1\Assessment\SkillsController;
+use App\Http\Controllers\Api\V1\Automation\AdminAutomationController;
+use App\Http\Controllers\Api\V1\Automation\DeliveryController;
+use App\Http\Controllers\Api\V1\Automation\PreferencesController;
+use App\Http\Controllers\Api\V1\Automation\PublicationController;
 use App\Http\Controllers\Api\V1\Commerce\AdminCommerceController;
 use App\Http\Controllers\Api\V1\Commerce\CheckoutController;
 use App\Http\Controllers\Api\V1\Commerce\WebhookController;
@@ -31,6 +35,11 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\CheckAbilities;
 
 Route::prefix('v1')->group(function (): void {
+    Route::prefix('automation')->middleware('throttle:240,1,make-automation')->group(function (): void {
+        Route::post('/claim', [DeliveryController::class, 'claim']);
+        Route::post('/receipt', [DeliveryController::class, 'receipt']);
+        Route::post('/unsubscribe/{delivery}', [DeliveryController::class, 'unsubscribe'])->whereUuid('delivery')->middleware('signed')->name('automation.unsubscribe');
+    });
     Route::post('/webhooks/razorpay', WebhookController::class)->middleware('throttle:240,1,razorpay-webhooks');
     Route::get('/health', HealthController::class)->name('api.v1.health');
     Route::get('/courses', [PublicCourseController::class, 'index'])->name('api.v1.courses');
@@ -79,6 +88,16 @@ Route::prefix('v1')->group(function (): void {
         });
         Route::prefix('admin')->middleware('can:portal.admin')->group(function (): void {
             Route::get('/dashboard', [AdminController::class, 'dashboard']);
+            Route::prefix('automation')->group(function (): void {
+                Route::get('/', [AdminAutomationController::class, 'overview']);
+                Route::get('/logs', [AdminAutomationController::class, 'logs']);
+                Route::get('/audience', [AdminAutomationController::class, 'audience'])->middleware('throttle:10,1,automation-audience');
+                Route::post('/toggle', [AdminAutomationController::class, 'toggle']);
+                Route::post('/scenarios/{scenario}', [AdminAutomationController::class, 'scenario']);
+                Route::post('/deliveries/{delivery}/retry', [AdminAutomationController::class, 'retry'])->whereNumber('delivery');
+                Route::post('/campaigns', [AdminAutomationController::class, 'campaign'])->middleware('throttle:5,1,automation-campaign');
+                Route::post('/publication', PublicationController::class);
+            });
             Route::get('/commerce/refunds', [AdminCommerceController::class, 'refunds']);
             Route::post('/commerce/refunds/{refund}', [AdminCommerceController::class, 'decide'])->whereNumber('refund')->middleware('throttle:15,1,commerce-refunds');
             Route::post('/commerce/orders/{order}/reconcile', [AdminCommerceController::class, 'reconcile'])->whereNumber('order')->middleware('throttle:15,1,commerce-reconcile');
@@ -161,6 +180,9 @@ Route::prefix('v1')->group(function (): void {
         Route::middleware(['auth:web', RequireVerifiedEmail::class, 'throttle:60,1,account-workspace'])->group(function (): void {
             Route::get('/access/{portal}', [AccountWorkspaceController::class, 'access']);
             Route::get('/announcements', [AccountWorkspaceController::class, 'announcements']);
+            Route::get('/communication', [PreferencesController::class, 'show']);
+            Route::post('/communication/web-push', [PreferencesController::class, 'subscribe']);
+            Route::post('/communication', [PreferencesController::class, 'save']);
             Route::get('/settings', [AccountWorkspaceController::class, 'settings']);
             Route::post('/profile', [AccountWorkspaceController::class, 'profile']);
             Route::post('/onboarding', [AccountWorkspaceController::class, 'onboarding']);

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PageIntro } from "@/features/marketing/components/content";
 import { AccountSettings } from "@/features/account/account-settings";
 import { publicMetadata } from "@/features/marketing/services/seo";
@@ -17,6 +18,9 @@ export default function Page() {
         description="Manage your profile, learning preferences, and account security."
       />
       <AccountSettings />
+      <Link href="/communication-preferences/" className="inline-cta">
+        Communication preferences
+      </Link>
     </div>
   );
 }

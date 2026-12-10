@@ -55,6 +55,7 @@ export type Row = {
   body?: string | null;
   serial?: string;
   type?: string;
+  kind?: string;
   level?: "self_declared" | "assessed" | "verified";
   created_at?: string;
   read_at?: string | null;

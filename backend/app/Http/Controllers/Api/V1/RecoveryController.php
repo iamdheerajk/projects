@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Events\AutomationOccurred;
 use App\Models\User;
 use App\Services\AuthAudit;
 use Illuminate\Auth\Events\PasswordReset;
@@ -25,6 +26,7 @@ class RecoveryController
 
             if (! $user->hasVerifiedEmail() && $user->markEmailAsVerified()) {
                 app(AuthAudit::class)->record($user, 'auth.email_verified');
+                event(new AutomationOccurred('student.verified', (string) $user->id, $user->id));
 
                 return $user;
             }

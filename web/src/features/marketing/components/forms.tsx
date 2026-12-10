@@ -204,7 +204,12 @@ export function AccountForm({ mode }: { mode: "login" | "register" }) {
     setPending(true);
     setError("");
     try {
-      const result = await submitAccount(mode, fields);
+      const result = await submitAccount(mode, {
+        ...fields,
+        ...(register
+          ? { academy_updates: fields.academy_updates === "yes" }
+          : {}),
+      });
       if (register) emitConversion("registration_completed");
       router.push(
         !register && result.verified ? "/account/" : "/verify-email/",
@@ -261,6 +266,12 @@ export function AccountForm({ mode }: { mode: "login" | "register" }) {
             </Link>
             .
           </span>
+        </label>
+      )}
+      {register && (
+        <label className="check-label">
+          <input type="checkbox" name="academy_updates" value="yes" />
+          Receive welcome and course updates in the app
         </label>
       )}
       <Button type="submit" disabled={pending}>

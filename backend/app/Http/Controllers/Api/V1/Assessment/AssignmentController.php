@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Assessment;
 
+use App\Events\AutomationOccurred;
 use App\Services\Assessment\AssignmentEvidence;
 use App\Services\LessonCompletion;
 use Illuminate\Http\JsonResponse;
@@ -82,6 +83,7 @@ class AssignmentController
             }
             DB::table('submissions')->where('id', $current->id)->update($values + ['revision' => $current->revision + 1, 'updated_at' => now()]);
             if ($action === 'submit') {
+                event(new AutomationOccurred('assignment.submitted', (string) $current->id, $user->id, ['assignment_id' => $item->id, 'submission_id' => $current->id]));
                 $this->completion->reconcile($lesson, $enrollment);
             }
 

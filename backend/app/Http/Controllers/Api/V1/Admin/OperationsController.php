@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Admin;
 
+use App\Events\AutomationOccurred;
 use App\Models\User;
 use App\Services\AdminAudit;
 use App\Services\EntitlementLedger;
@@ -125,6 +126,7 @@ class OperationsController
         $row = $entry->first();
         if (! $row) {
             $id = $this->add('enrollments', ['user_id' => $student->id, 'course_id' => $fields['course_id'], 'status' => 'active', 'enrolled_at' => now()]);
+            event(new AutomationOccurred('course.enrolled', "{$student->id}:{$fields['course_id']}", $student->id, ['course_id' => $fields['course_id']]));
         } else {
             $id = $row->id;
             if ($row->status === 'cancelled') {
@@ -200,9 +202,15 @@ class OperationsController
         abort_unless($row && $row->status === 'completed' && DB::table('courses')->where('id', $row->course_id)->value('certificate_eligible'), 422);
         $current = DB::table('certificates')->where('course_id', $row->course_id)->where('user_id', $row->user_id)->whereNull('revoked_at')->value('id');
 
-        return $current ?? $this->add('certificates', [
+        if ($current) {
+            return $current;
+        }
+        $id = $this->add('certificates', [
             'course_id' => $row->course_id, 'user_id' => $row->user_id, 'serial' => (string) Str::uuid(), 'issued_at' => now(),
         ]);
+        event(new AutomationOccurred('certificate.issued', (string) $id, $row->user_id, ['certificate_id' => $id, 'course_id' => $row->course_id]));
+
+        return $id;
     }
 
     private function setting(Request $request, User $actor): int

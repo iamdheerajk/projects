@@ -15420,6 +15420,491 @@
           }
         }
       }
+    },
+    "/automation/claim": {
+      "post": {
+        "summary": "Authorize a single Make delivery attempt",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "403": {
+            "description": "Permission or URL signature required"
+          },
+          "409": {
+            "description": "Record state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "delivery_id",
+                  "attempt"
+                ],
+                "properties": {
+                  "delivery_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "attempt": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-F5-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-F5-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/automation/receipt": {
+      "post": {
+        "summary": "Record an authenticated provider outcome",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "403": {
+            "description": "Permission or URL signature required"
+          },
+          "409": {
+            "description": "Record state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "delivery_id",
+                  "attempt",
+                  "status"
+                ],
+                "properties": {
+                  "delivery_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "attempt": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "sent",
+                      "delivered",
+                      "failed",
+                      "unknown"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-F5-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-F5-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/automation/unsubscribe/{delivery}": {
+      "post": {
+        "summary": "Withdraw channel consent using a signed delivery URL",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "403": {
+            "description": "Permission or URL signature required"
+          },
+          "409": {
+            "description": "Record state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "parameters": [
+          {
+            "name": "signature",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expires",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "delivery",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/account/communication": {
+      "get": {
+        "summary": "Read personal communication consent and quiet hours",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "403": {
+            "description": "Permission or URL signature required"
+          },
+          "409": {
+            "description": "Record state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      },
+      "post": {
+        "summary": "Update personal communication consent or quiet hours",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "403": {
+            "description": "Permission or URL signature required"
+          },
+          "409": {
+            "description": "Record state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/account/communication/web-push": {
+      "post": {
+        "summary": "Bind an encrypted Web Push subscription to the current account",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "403": {
+            "description": "Permission or URL signature required"
+          },
+          "409": {
+            "description": "Record state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/automation": {
+      "get": {
+        "summary": "Read automation controls and scenarios",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "403": {
+            "description": "Permission or URL signature required"
+          },
+          "409": {
+            "description": "Record state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/admin/automation/logs": {
+      "get": {
+        "summary": "Read paginated automation events, delivery history or failures",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "403": {
+            "description": "Permission or URL signature required"
+          },
+          "409": {
+            "description": "Record state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "events",
+                "delivery",
+                "failed"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/admin/automation/audience": {
+      "get": {
+        "summary": "Estimate a marketing consent segment",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "403": {
+            "description": "Permission or URL signature required"
+          },
+          "409": {
+            "description": "Record state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/admin/automation/toggle": {
+      "post": {
+        "summary": "Pause or enable automation delivery",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "403": {
+            "description": "Permission or URL signature required"
+          },
+          "409": {
+            "description": "Record state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/automation/scenarios/{scenario}": {
+      "post": {
+        "summary": "Save a scenario audience, channels, and template",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "403": {
+            "description": "Permission or URL signature required"
+          },
+          "409": {
+            "description": "Record state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scenario",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/automation/deliveries/{delivery}/retry": {
+      "post": {
+        "summary": "Queue a failed delivery for a safe retry",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "403": {
+            "description": "Permission or URL signature required"
+          },
+          "409": {
+            "description": "Record state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "delivery",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/automation/campaigns": {
+      "post": {
+        "summary": "Queue a confirmed consented campaign",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "403": {
+            "description": "Permission or URL signature required"
+          },
+          "409": {
+            "description": "Record state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/automation/publication": {
+      "post": {
+        "summary": "Apply a project or career publication transition",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "403": {
+            "description": "Permission or URL signature required"
+          },
+          "409": {
+            "description": "Record state does not permit the operation"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
     }
   },
   "components": {

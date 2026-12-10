@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Assessment;
 
+use App\Events\AutomationOccurred;
 use App\Models\Course;
 use App\Services\AdminAudit;
 use App\Services\Assessment\AssignmentEvidence;
@@ -98,6 +99,10 @@ class ReviewController
                 'status' => $next, 'revision' => $entry->revision + 1, 'updated_at' => now(),
             ]);
             $this->audit->record($request->user(), 'assessment.assignment.'.$action, 'submission', $entry->id);
+            if ($action !== 'review') {
+                event(new AutomationOccurred('assignment.reviewed', "{$entry->id}:{$entry->revision}", $enrollment->user_id,
+                    ['assignment_id' => $item->id, 'submission_id' => $entry->id]));
+            }
             if (in_array($next, ['approved', 'graded'], true)) {
                 $this->completion->reconcile($lesson, $enrollment);
             }

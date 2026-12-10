@@ -3,6 +3,7 @@
 namespace App\Services\Engagement;
 
 use App\Models\User;
+use App\Services\Automation\Preferences;
 use App\Services\StudentLearning;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -76,51 +77,18 @@ final class Engagement
                     ['user_id'], array_keys($goals + ['updated_at' => now()]),
                 );
             }
-            if (array_key_exists('reminders', $fields) && (bool) $fields['reminders'] !== $this->optedIn($user->id)) {
-                DB::table('notification_preferences')->upsert([
-                    'user_id' => $user->id, 'channel' => 'in_app', 'topic' => 'learning_recovery',
-                    'enabled' => (bool) $fields['reminders'], 'created_at' => now(), 'updated_at' => now(),
-                ], ['user_id', 'channel', 'topic'], ['enabled', 'updated_at']);
-                DB::table('communication_consents')->insert([
-                    'user_id' => $user->id, 'channel' => 'in_app', 'purpose' => 'learning_recovery', 'granted' => (bool) $fields['reminders'],
-                    'recorded_at' => now(), 'created_at' => now(), 'updated_at' => now(),
-                ]);
+            if (array_key_exists('reminders', $fields)) {
+                app(Preferences::class)->change($user->id, 'in_app', 'learning_recovery', (bool) $fields['reminders']);
             }
         }, attempts: 3);
     }
 
-    public function sendReminder(int $id): bool
+    public function isInactive(User $user, string $enrolled): bool
     {
-        return DB::transaction(function () use ($id): bool {
-            $user = User::query()->lockForUpdate()->find($id);
-            if (! $user || $user->suspended_at || ! $user->hasVerifiedEmail() || ! $user->can('onboarding.manage-own') || ! $this->optedIn($id)) {
-                return false;
-            }
-            $enrolled = $this->learning->activeEnrollments($id)->min('enrollments.enrolled_at');
-            if (! $enrolled || DB::table('notifications')->where('user_id', $id)->where('type', 'learning_recovery')
-                ->where('created_at', '>', now()->subDays(config('engagement.reminder_cooldown_days')))->exists()) {
-                return false;
-            }
-            $today = $this->today($user);
-            $activity = $this->activeDates($this->byDay($this->outcomes->forStudent($id), $today), $this->study->seconds($user, $today));
-            if ($this->state($activity, $enrolled, false, $today) !== 'inactive') {
-                return false;
-            }
+        $today = $this->today($user);
+        $activity = $this->activeDates($this->byDay($this->outcomes->forStudent($user->id), $today), $this->study->seconds($user, $today));
 
-            // The cooldown and previous delivery check also cover time zone changes.
-            $key = 'learning-recovery:'.$id.':'.($activity->last() ?? 'enrollment');
-            $previous = DB::table('notifications')->where('user_id', $id)->where('type', 'learning_recovery')->latest('created_at')->first();
-            if ($previous && (! $activity->last() || $activity->last() <= Carbon::parse($previous->created_at, 'UTC')->setTimezone($today->timezone)->toDateString())) {
-                return false;
-            }
-
-            return DB::table('notifications')->insertOrIgnore([
-                'user_id' => $id, 'operation_key' => $key, 'type' => 'learning_recovery',
-                'title' => 'Pick up where you left off',
-                'body' => 'When you’re ready, open Learning progress for a next step, a shorter task, or help from a mentor.',
-                'created_at' => now(), 'updated_at' => now(),
-            ]) === 1;
-        }, attempts: 3);
+        return $this->state($activity, $enrolled, false, $today) === 'inactive';
     }
 
     private function today(User $user): Carbon

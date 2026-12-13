@@ -35,6 +35,7 @@ final class PublicationController
     {
         $record = DB::table($table)->lockForUpdate()->find($id);
         abort_unless($record, 404);
+        abort_if(in_array($table, ['career_content', 'opportunities'], true) && $record->studio, 409, 'Publish this entry from Career Studio.');
         if ($table === 'projects' && $record->hub_enabled) {
             app(ProjectHub::class)->publish($record);
 

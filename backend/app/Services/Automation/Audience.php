@@ -3,6 +3,7 @@
 namespace App\Services\Automation;
 
 use App\Models\User;
+use App\Services\Career\Library;
 use App\Services\Engagement\Engagement;
 use App\Services\StudentLearning;
 use Illuminate\Database\Eloquent\Builder;
@@ -60,11 +61,12 @@ final class Audience
                 ! DB::table('submissions')->where('assignment_id', $refs['assignment_id'])->where('enrollment_id', $refs['enrollment_id'])->whereNotNull('submitted_at')->exists(),
             'mentor_escalation' => DB::table('support_tickets')->where('id', $refs['ticket_id'])->where('status', 'open')->where(fn ($q) => $q->whereNull('assignee_id')->orWhere('assignee_id', $user->id))->exists(),
             'certificate' => DB::table('certificates')->where('id', $refs['certificate_id'])->whereNull('revoked_at')->exists(),
-            'career_reel' => DB::table('career_content')->join('reels', 'reels.career_article_id', '=', 'career_content.id')
-                ->where('career_content.id', $refs['article_id'])->where('career_content.status', 'published')->exists(),
+            'career_reel' => app(Library::class)->visible('content', $user)->where('id', $refs['article_id'])->exists()
+                && app(Library::class)->readyReel(app(Library::class)->reel($refs['article_id'])),
+            'career_guide' => app(Library::class)->visible('content', $user)->where('id', $refs['article_id'])->exists(),
+            'career_roadmap' => app(Library::class)->visible('roadmaps', $user)->where('id', $refs['roadmap_id'])->exists(),
             'project_opportunity' => DB::table('projects')->where('id', $refs['project_id'])->whereIn('status', ['published', 'open'])->exists(),
-            'internship' => DB::table('opportunities')->where('id', $refs['opportunity_id'])->where('status', 'published')
-                ->where(fn ($q) => $q->whereNull('deadline')->orWhere('deadline', '>', now()))->exists(),
+            'internship', 'career_opportunity' => app(Library::class)->visible('opportunities', $user)->where('id', $refs['opportunity_id'])->exists(),
             default => true,
         };
     }

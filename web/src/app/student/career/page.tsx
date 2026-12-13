@@ -1,5 +1,10 @@
-import { StudentPanel } from "@/features/student/panels";
+import { Suspense } from "react";
+import { CareerLibrary } from "@/features/career/library";
 
 export default function Page() {
-  return <StudentPanel panel="career" />;
+  return (
+    <Suspense fallback={<p role="status">Loading Career Studio…</p>}>
+      <CareerLibrary />
+    </Suspense>
+  );
 }

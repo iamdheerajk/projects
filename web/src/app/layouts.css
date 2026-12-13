@@ -926,3 +926,15 @@ textarea.assessment-code {
   justify-content: flex-start;
   white-space: normal;
 }
+
+.career-reel {
+  align-items: start;
+  width: min(100%, 25rem);
+}
+
+.career-reel video {
+  aspect-ratio: 9 / 16;
+  max-height: min(70dvh, 38rem);
+  object-fit: contain;
+  background: #111827;
+}

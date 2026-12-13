@@ -241,6 +241,11 @@ const spaces = {
       { href: "/admin/project-skills/", label: "Project skills", icon: Braces },
       { href: "/admin/operations/", label: "Operations", icon: ShieldCheck },
       { href: "/admin/commerce/", label: "Commerce", icon: Receipt },
+      {
+        href: "/admin/career/",
+        label: "Career content",
+        icon: BriefcaseBusiness,
+      },
       { href: "/admin/automation/", label: "Automation", icon: Workflow },
       { href: "/admin/mentor/", label: "Lesson support", icon: CircleHelp },
     ],

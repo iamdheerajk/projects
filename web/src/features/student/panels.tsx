@@ -27,7 +27,7 @@ export const panelTitles = {
 };
 type Panel = keyof typeof panelTitles;
 
-function DeclareSkill() {
+export function DeclareSkill() {
   const [skillId, setSkillId] = useState(0);
   const options = useStudent<{ id: number; name: string }[]>("skills/options");
   const action = useStudentMutation<{ recorded: boolean }>();

@@ -153,6 +153,12 @@ class AssessmentEngineTest extends TestCase
         $this->assertDatabaseHas('submission_reviews', ['submission_id' => $new['id'], 'score' => 90]);
         $this->assertDatabaseHas('enrollments', ['user_id' => $student->id, 'course_id' => $course, 'status' => 'completed']);
         $this->assertDatabaseHas('skill_evidence', ['skill_id' => $skill, 'level' => 'verified', 'verified_by' => $teacher->id]);
+        $passport = $this->actingAs($student, 'web')->getJson('/api/v1/student/passport')->assertOk()->assertJsonPath('data.verified_skills', 1);
+        $verified = collect($passport->json('data.skills'))->firstWhere('key', 'skill:'.$skill);
+        $this->assertSame('Verified', $verified['detail']);
+        $review = collect($verified['evidence'])->firstWhere('level', 'verified');
+        $this->assertSame(90.0, (float) $review['score']);
+        $this->assertSame($decision['feedback'], $review['feedback']);
         $this->assertDatabaseHas('skill_evidence', ['skill_id' => $otherSkill, 'level' => 'assessed', 'verified_by' => null]);
         $this->assertDatabaseHas('skill_evidence', ['skill_id' => $skill, 'level' => 'self_declared', 'submission_id' => null]);
     }

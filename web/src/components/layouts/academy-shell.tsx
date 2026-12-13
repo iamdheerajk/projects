@@ -178,6 +178,11 @@ const spaces = {
         icon: BriefcaseBusiness,
       },
       { href: "/student/skills/", label: "My Skills", icon: Braces },
+      {
+        href: "/student/portfolio/",
+        label: "Portfolio",
+        icon: BriefcaseBusiness,
+      },
       { href: "/student/certificates/", label: "Certificates", icon: Award },
       { href: "/student/notifications/", label: "Notifications", icon: Bell },
       { href: "/account/#profile", label: "Profile", icon: UserRound },

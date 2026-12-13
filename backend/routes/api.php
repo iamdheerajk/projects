@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\V1\Commerce\AdminCommerceController;
 use App\Http\Controllers\Api\V1\Commerce\CheckoutController;
 use App\Http\Controllers\Api\V1\Commerce\WebhookController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\IdentityController;
 use App\Http\Controllers\Api\V1\LessonSupportController;
 use App\Http\Controllers\Api\V1\MarketingController;
 use App\Http\Controllers\Api\V1\PlatformController;
@@ -46,6 +47,8 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/unsubscribe/{delivery}', [DeliveryController::class, 'unsubscribe'])->whereUuid('delivery')->middleware('signed')->name('automation.unsubscribe');
     });
     Route::post('/webhooks/razorpay', WebhookController::class)->middleware('throttle:240,1,razorpay-webhooks');
+    Route::get('/certificates/{serial}', [IdentityController::class, 'verify'])->whereUuid('serial')->middleware('throttle:60,1,public-identity');
+    Route::get('/portfolios/{publicId}', [IdentityController::class, 'portfolio'])->whereUuid('publicId')->middleware('throttle:60,1,public-identity');
     Route::get('/health', HealthController::class)->name('api.v1.health');
     Route::get('/courses', [PublicCourseController::class, 'index'])->name('api.v1.courses');
     Route::get('/courses/{slug}', [PublicCourseController::class, 'show'])->name('api.v1.course');
@@ -149,6 +152,10 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::prefix('student')->middleware(['web', 'auth:web', CheckCredentialEpoch::class, RequireVerifiedEmail::class, 'can:onboarding.manage-own', 'throttle:120,1,student'])->group(function (): void {
+        Route::get('/passport', [IdentityController::class, 'passport']);
+        Route::get('/certificates', [IdentityController::class, 'certificates']);
+        Route::get('/portfolio', [IdentityController::class, 'edit']);
+        Route::post('/portfolio', [IdentityController::class, 'save']);
         Route::get('/career/reels/{entry}/playback', [CareerController::class, 'playback'])->whereNumber('entry');
         Route::post('/career/roadmaps/{entry}/steps/{step}', [CareerController::class, 'progress'])->whereNumber(['entry', 'step']);
         Route::get('/career/{view}', [CareerController::class, 'index']);

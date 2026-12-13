@@ -1,5 +1,1 @@
-import { StudentPanel } from "@/features/student/panels";
-
-export default function Page() {
-  return <StudentPanel panel="certificates" />;
-}
+export { CertificatesPage as default } from "@/features/identity/student";

@@ -6,6 +6,7 @@ use App\Events\AutomationOccurred;
 use App\Models\User;
 use App\Services\AdminAudit;
 use App\Services\EntitlementLedger;
+use App\Services\ProfessionalIdentity;
 use App\Services\Video\Objects;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ class OperationsController
         'payments' => ['payments', ['id', 'order_id', 'provider', 'external_id', 'amount', 'status', 'created_at']],
         'announcements' => ['announcements', ['id', 'title', 'body', 'published_at', 'expires_at']],
         'assessments' => ['submissions', ['id', 'assignment_id', 'enrollment_id', 'attempt_number', 'status', 'submitted_at', 'response']],
-        'certificates' => ['certificates', ['id', 'user_id', 'course_id', 'serial', 'issued_at', 'revoked_at']],
+        'certificates' => ['certificates', ['id', 'user_id', 'course_id', 'project_id', 'serial', 'issued_at', 'revoked_at']],
         'video-assets' => ['video_assets', ['id', 'original_name', 'duration_seconds', 'status', 'delivery', 'attempts', 'processing_error']],
         'settings' => ['application_settings', ['id', 'key', 'value', 'updated_at']],
         'categories' => ['categories', ['id', 'name', 'slug']],
@@ -198,17 +199,31 @@ class OperationsController
 
             return $row->id;
         }
-        $row = DB::table('enrollments')->lockForUpdate()->find($operation['id']);
-        abort_unless($row && $row->status === 'completed' && DB::table('courses')->where('id', $row->course_id)->value('certificate_eligible'), 422);
-        $current = DB::table('certificates')->where('course_id', $row->course_id)->where('user_id', $row->user_id)->whereNull('revoked_at')->value('id');
-
-        if ($current) {
-            return $current;
+        $kind = $request->validate(['subject' => ['sometimes', Rule::in(['project', 'course'])]])['subject'] ?? 'course';
+        if ($kind === 'project') {
+            $proof = app(ProfessionalIdentity::class)->projects()->where('item.id', $operation['id'])
+                ->where('project.status', 'completed')->lockForUpdate()->first(['member.user_id', 'project.id', 'project.title']);
+            abort_unless($proof, 422, 'A completed project and approved, permission-cleared evidence are required.');
+            $subject = ['project_id' => $proof->id];
+            $student = $proof->user_id;
+            $title = $proof->title;
+        } else {
+            $row = DB::table('enrollments')->lockForUpdate()->find($operation['id']);
+            abort_unless($row && $row->status === 'completed', 422);
+            $title = DB::table('courses')->where('id', $row->course_id)->where('certificate_eligible', true)->value('title');
+            abort_unless($title, 422);
+            $subject = ['course_id' => $row->course_id];
+            $student = $row->user_id;
         }
-        $id = $this->add('certificates', [
-            'course_id' => $row->course_id, 'user_id' => $row->user_id, 'serial' => (string) Str::uuid(), 'issued_at' => now(),
+        $recipient = DB::table('users')->where('id', $student)->lockForUpdate()->first();
+        $current = DB::table('certificates')->where($subject)->where('user_id', $student)->whereNull('revoked_at')->lockForUpdate()->first();
+        if ($current) {
+            return $current->id;
+        }
+        $id = $this->add('certificates', $subject + [
+            'user_id' => $student, 'subject_title' => $title, 'recipient_name' => $recipient->name, 'serial' => (string) Str::uuid(), 'issued_at' => now(),
         ]);
-        event(new AutomationOccurred('certificate.issued', (string) $id, $row->user_id, ['certificate_id' => $id, 'course_id' => $row->course_id]));
+        event(new AutomationOccurred('certificate.issued', (string) $id, $student, ['certificate_id' => $id] + $subject));
 
         return $id;
     }

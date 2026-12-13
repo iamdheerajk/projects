@@ -107,6 +107,47 @@ class StudentWorkspaceTest extends TestCase
         $this->postJson('/api/v1/student/focus', ['action' => 'stop'])->assertOk()->assertJsonPath('data.started_at', null);
     }
 
+    public function test_discussion_access_helpfulness_blocking_and_private_feedback(): void
+    {
+        $owner = $this->learner();
+        [$course] = $this->course('community');
+        $url = '/api/v1/student/community/'.$course;
+        $this->getJson($url)->assertForbidden();
+        $this->postJson('/api/v1/student/catalogue/community/enroll')->assertOk();
+        $this->postJson($url, ['action' => 'post', 'body' => 'How can I test this?', 'category' => 'Technical question'])->assertOk();
+        $post = $this->getJson($url)->assertOk()->json('data.data.0.id');
+        $other = $this->learner();
+        $this->postJson('/api/v1/student/catalogue/community/enroll')->assertOk();
+        $this->postJson($url, ['action' => 'reply', 'id' => $post, 'body' => 'Try a unit test.'])->assertOk();
+        $answer = $this->getJson($url.'?thread='.$post)->assertOk()->json('data.data.0.id');
+        $this->postJson($url, ['action' => 'helpful', 'id' => $answer])->assertForbidden();
+        $this->actingAs($owner, 'web')->postJson($url, ['action' => 'helpful', 'id' => $answer])->assertOk();
+        $this->assertDatabaseHas('notifications', ['user_id' => $owner->id, 'title' => 'Discussion reply']);
+        $this->postJson($url, ['action' => 'block', 'id' => $answer])->assertOk();
+        $this->getJson($url.'?thread='.$post)->assertJsonCount(0, 'data.data');
+        $this->actingAs($other, 'web')->getJson($url.'?thread='.$post)->assertNotFound();
+        $this->postJson('/api/v1/community/staff', ['action' => 'feedback', 'id' => $owner->id, 'body' => 'Private'])->assertForbidden();
+    }
+
+    public function test_mentor_assignment_feedback_and_ticket_resolution(): void
+    {
+        $student = $this->learner();
+        $ticket = $this->postJson('/api/v1/student/community/tickets', ['subject' => 'Assignment question', 'body' => 'Clarify the criteria'])->assertOk()->json('data.0.id');
+        $mentor = User::factory()->create();
+        $admin = User::factory()->create();
+        app(AccessControl::class)->grant($mentor, 'mentor');
+        app(AccessControl::class)->grant($admin, 'admin');
+        $path = '/api/v1/community/staff';
+        $message = ['action' => 'feedback', 'id' => $student->id, 'body' => 'Review the rubric before the next attempt.'];
+        $this->actingAs($mentor, 'web')->postJson($path, $message)->assertForbidden();
+        $this->actingAs($admin, 'web')->postJson($path, ['action' => 'assign', 'mentor' => $mentor->id, 'id' => $student->id])->assertOk();
+        $this->postJson('/api/v1/mentor/tickets/'.$ticket.'/reply', ['reply' => 'See the rubric.'])->assertOk();
+        $this->actingAs($mentor, 'web')->getJson($path)->assertOk()->assertJsonPath('data.students.0.id', $student->id)->assertDontSee($student->email);
+        $this->postJson($path, $message)->assertOk();
+        $this->assertDatabaseHas('notifications', ['user_id' => $student->id, 'body' => $message['body']]);
+        $this->actingAs($student, 'web')->getJson('/api/v1/student/community/tickets')->assertJsonPath('data.0.status', 'answered');
+    }
+
     private function learner(): User
     {
         $user = User::factory()->create();

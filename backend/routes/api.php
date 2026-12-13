@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\Career\StudioController as CareerStudioControlle
 use App\Http\Controllers\Api\V1\Commerce\AdminCommerceController;
 use App\Http\Controllers\Api\V1\Commerce\CheckoutController;
 use App\Http\Controllers\Api\V1\Commerce\WebhookController;
+use App\Http\Controllers\Api\V1\CommunityController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\IdentityController;
 use App\Http\Controllers\Api\V1\LessonSupportController;
@@ -73,6 +74,8 @@ Route::prefix('v1')->group(function (): void {
     Route::post('/auth/reset-password', [RecoveryController::class, 'reset'])->middleware('throttle:6,1,reset');
 
     Route::middleware(['web', 'auth:web', CheckCredentialEpoch::class, RequireVerifiedEmail::class, 'throttle:120,1,staff'])->group(function (): void {
+        Route::get('/community/staff', [CommunityController::class, 'staff']);
+        Route::post('/community/staff', [CommunityController::class, 'manage'])->middleware('throttle:12,1,community-staff');
         Route::prefix('project-hub')->group(function (): void {
             Route::get('/marketplace', [ProjectController::class, 'marketplace']);
             Route::get('/mine', [ProjectController::class, 'mine']);
@@ -161,6 +164,12 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/career/{view}', [CareerController::class, 'index']);
         Route::get('/career/{view}/{entry}', [CareerController::class, 'show'])->whereNumber('entry');
         Route::post('/career/{view}/{entry}/bookmark', [CareerController::class, 'bookmark'])->whereNumber('entry');
+        Route::get('/community/courses', [CommunityController::class, 'courses']);
+        Route::get('/community/tickets', [CommunityController::class, 'tickets']);
+        Route::post('/community/tickets', [CommunityController::class, 'openTicket'])->middleware('throttle:5,1,community-support');
+        Route::get('/community/mentor', [CommunityController::class, 'mentor']);
+        Route::get('/community/{course}', [CommunityController::class, 'feed'])->whereNumber('course');
+        Route::post('/community/{course}', [CommunityController::class, 'write'])->whereNumber('course')->middleware('throttle:8,1,discussion-write');
         Route::get('/dashboard', [WorkspaceController::class, 'dashboard']);
         Route::get('/engagement', [EngagementController::class, 'show']);
         Route::post('/engagement/preferences', [EngagementController::class, 'preferences']);

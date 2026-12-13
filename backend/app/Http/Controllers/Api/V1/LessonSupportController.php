@@ -49,6 +49,7 @@ class LessonSupportController
             abort_unless($row, 404);
             abort_if($row->status !== 'open' && $row->reply !== $fields['reply'], 409);
             if ($row->status === 'open') {
+                DB::table('notifications')->insert(['user_id' => $row->user_id, 'type' => 'support', 'title' => 'Support ticket answered', 'body' => 'Your support ticket has a reply.', 'created_at' => now(), 'updated_at' => now()]);
                 $ticketQuery->update(['status' => 'answered', 'reply' => $fields['reply'],
                     'assignee_id' => $request->user()->id, 'updated_at' => now()]);
             }
@@ -67,9 +68,9 @@ class LessonSupportController
         $user = $request->user();
         $admin = $access->allows($user, 'portal.admin');
         abort_unless($admin || $access->allows($user, 'portal.mentor'), 403);
-        $query = $this->tickets();
+        $query = DB::table('support_tickets');
 
-        return $admin ? $query : $query->where(fn ($q) => $q->whereNull('assignee_id')->orWhere('assignee_id', $user->id));
+        return $admin ? $query : $query->whereNotNull('lesson_id')->where(fn ($q) => $q->whereNull('assignee_id')->orWhere('assignee_id', $user->id));
     }
 
     private function result(mixed $payload): JsonResponse

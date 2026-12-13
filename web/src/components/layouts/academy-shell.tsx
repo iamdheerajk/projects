@@ -177,6 +177,11 @@ const spaces = {
         label: "Career Studio",
         icon: BriefcaseBusiness,
       },
+      {
+        href: "/student/community/",
+        label: "Community and support",
+        icon: CircleHelp,
+      },
       { href: "/student/skills/", label: "My Skills", icon: Braces },
       { href: "/student/certificates/", label: "Certificates", icon: Award },
       { href: "/student/notifications/", label: "Notifications", icon: Bell },
@@ -230,6 +235,7 @@ const spaces = {
     icon: ShieldCheck,
     links: [
       { href: "/admin/", label: "Overview", icon: LayoutDashboard },
+      { href: "/admin/community/", label: "Community", icon: CircleHelp },
       { href: "/admin/users/", label: "People", icon: GraduationCap },
       { href: "/admin/courses/", label: "Course builder", icon: BookOpen },
       {

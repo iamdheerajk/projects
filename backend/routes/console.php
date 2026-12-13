@@ -5,6 +5,7 @@ use App\Services\AccessControl;
 use App\Services\AuthAudit;
 use App\Services\Automation\Collector;
 use App\Services\Automation\Dispatcher;
+use App\Services\Career\Publication;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Crypt;
@@ -78,3 +79,9 @@ Artisan::command('automation:bind-contact {user} {channel}', function (int $user
 
     return 0;
 })->purpose('Bind a verified external contact from the trusted console');
+
+Artisan::command('career:publish', function (Publication $publication): void {
+    $publication->run();
+})->purpose('Release due Career Studio content');
+
+Schedule::command('career:publish')->everyMinute()->withoutOverlapping(5);

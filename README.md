@@ -39,3 +39,7 @@ See the [Make.com scenario and delivery guide](docs/automation.md).
 ## Project Hub
 
 See the [marketplace, management and compensation guide](docs/project-hub.md).
+
+## Career Studio
+
+See the [career library and publication guide](docs/career-studio.md).

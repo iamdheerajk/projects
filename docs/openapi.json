@@ -16475,6 +16475,552 @@
           }
         ]
       }
+    },
+    "/student/career/{view}": {
+      "get": {
+        "summary": "Browse guides, reels, verified opportunities or roadmaps",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Unavailable entry or route"
+          },
+          "409": {
+            "description": "Publication or workflow condition failed"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "parameters": [
+          {
+            "name": "view",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "guides",
+                "reels",
+                "opportunities",
+                "roadmaps"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/student/career/{view}/{entry}": {
+      "get": {
+        "summary": "Read an entry available to the learner",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Unavailable entry or route"
+          },
+          "409": {
+            "description": "Publication or workflow condition failed"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "parameters": [
+          {
+            "name": "view",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "guides",
+                "reels",
+                "opportunities",
+                "roadmaps"
+              ]
+            }
+          },
+          {
+            "name": "entry",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/student/career/reels/{entry}/playback": {
+      "get": {
+        "summary": "Issue an authorized signed reel playback URL",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Unavailable entry or route"
+          },
+          "409": {
+            "description": "Publication or workflow condition failed"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "parameters": [
+          {
+            "name": "entry",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/student/career/{view}/{entry}/bookmark": {
+      "post": {
+        "summary": "Set the learner’s bookmark state",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Unavailable entry or route"
+          },
+          "409": {
+            "description": "Publication or workflow condition failed"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "parameters": [
+          {
+            "name": "view",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "guides",
+                "reels",
+                "opportunities",
+                "roadmaps"
+              ]
+            }
+          },
+          {
+            "name": "entry",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/student/career/roadmaps/{entry}/steps/{step}": {
+      "post": {
+        "summary": "Set private completion for a roadmap step",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Unavailable entry or route"
+          },
+          "409": {
+            "description": "Publication or workflow condition failed"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "parameters": [
+          {
+            "name": "entry",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "step",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/career-studio/options": {
+      "get": {
+        "summary": "List eligible video assets and roadmap resources",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Unavailable entry or route"
+          },
+          "409": {
+            "description": "Publication or workflow condition failed"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/admin/career-studio/{group}": {
+      "get": {
+        "summary": "List Career Studio entries",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Unavailable entry or route"
+          },
+          "409": {
+            "description": "Publication or workflow condition failed"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "content",
+                "opportunities",
+                "roadmaps"
+              ]
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create a Career Studio draft",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Unavailable entry or route"
+          },
+          "409": {
+            "description": "Publication or workflow condition failed"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "content",
+                "opportunities",
+                "roadmaps"
+              ]
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/career-studio/{group}/{entry}": {
+      "get": {
+        "summary": "Read or preview a Career Studio entry",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Unavailable entry or route"
+          },
+          "409": {
+            "description": "Publication or workflow condition failed"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "content",
+                "opportunities",
+                "roadmaps"
+              ]
+            }
+          },
+          {
+            "name": "entry",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "Update a Career Studio draft",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Unavailable entry or route"
+          },
+          "409": {
+            "description": "Publication or workflow condition failed"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "content",
+                "opportunities",
+                "roadmaps"
+              ]
+            }
+          },
+          {
+            "name": "entry",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/career-studio/content/{entry}/playback": {
+      "get": {
+        "summary": "Issue a signed staff preview URL",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Unavailable entry or route"
+          },
+          "409": {
+            "description": "Publication or workflow condition failed"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "parameters": [
+          {
+            "name": "entry",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/admin/career-studio/{group}/{entry}/status": {
+      "post": {
+        "summary": "Publish, schedule, return to draft, or archive an entry",
+        "responses": {
+          "200": {
+            "description": "Operation completed"
+          },
+          "401": {
+            "description": "Verified session required"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Unavailable entry or route"
+          },
+          "409": {
+            "description": "Publication or workflow condition failed"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "content",
+                "opportunities",
+                "roadmaps"
+              ]
+            }
+          },
+          {
+            "name": "entry",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
     }
   },
   "components": {

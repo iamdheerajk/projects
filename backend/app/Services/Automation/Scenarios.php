@@ -19,6 +19,9 @@ final class Scenarios
         'mentor_escalation' => ['mentor.escalation_due', 'A learner is waiting for help', 'Open the mentor inbox to review an unanswered request.'],
         'course_completion' => ['course.completed', 'You completed a course', 'Visit Learning progress to see what you accomplished.'],
         'certificate' => ['certificate.issued', 'Your certificate is available', 'Open Certificates in your student workspace to view it.'],
+        'career_guide' => ['career.guide.published', 'A new career guide is available', 'Open Career Studio to read the guide.'],
+        'career_opportunity' => ['career.opportunity.published', 'A new career opportunity is available', 'Open Career Studio to review the opportunity.'],
+        'career_roadmap' => ['career.roadmap.published', 'A new career roadmap is available', 'Open Career Studio to explore the roadmap.'],
         'career_reel' => ['career.content.published', 'A new career reel is available', 'Visit Career Studio to explore the latest reel.'],
         'project_opportunity' => ['project.published', 'A project matches your verified skills', 'Open Projects to review the opportunity and its requirements.'],
         'internship' => ['internship.published', 'A new internship opportunity is available', 'Visit Career Studio to review the opportunity and its requirements.'],
@@ -28,7 +31,7 @@ final class Scenarios
     public static function purpose(string $scenario): string
     {
         return match ($scenario) {
-            'marketing', 'career_reel', 'project_opportunity', 'internship' => 'marketing',
+            'marketing', 'career_reel', 'career_guide', 'career_opportunity', 'career_roadmap', 'project_opportunity', 'internship' => 'marketing',
             'inactivity', 'first_lesson', 'weekly_progress', 'deadline' => 'learning_recovery',
             default => 'academy_updates',
         };

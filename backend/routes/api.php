@@ -14,6 +14,8 @@ use App\Http\Controllers\Api\V1\Automation\AdminAutomationController;
 use App\Http\Controllers\Api\V1\Automation\DeliveryController;
 use App\Http\Controllers\Api\V1\Automation\PreferencesController;
 use App\Http\Controllers\Api\V1\Automation\PublicationController;
+use App\Http\Controllers\Api\V1\Career\CareerController;
+use App\Http\Controllers\Api\V1\Career\StudioController as CareerStudioController;
 use App\Http\Controllers\Api\V1\Commerce\AdminCommerceController;
 use App\Http\Controllers\Api\V1\Commerce\CheckoutController;
 use App\Http\Controllers\Api\V1\Commerce\WebhookController;
@@ -104,6 +106,13 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/{course}/resources/{resource}', [CourseEditorController::class, 'download'])->whereNumber(['course', 'resource']);
         });
         Route::prefix('admin')->middleware('can:portal.admin')->group(function (): void {
+            Route::get('/career-studio/options', [CareerStudioController::class, 'options']);
+            Route::get('/career-studio/content/{entry}/playback', [CareerStudioController::class, 'playback'])->whereNumber('entry');
+            Route::get('/career-studio/{group}', [CareerStudioController::class, 'index']);
+            Route::post('/career-studio/{group}', [CareerStudioController::class, 'save']);
+            Route::get('/career-studio/{group}/{entry}', [CareerStudioController::class, 'show'])->whereNumber('entry');
+            Route::post('/career-studio/{group}/{entry}', [CareerStudioController::class, 'save'])->whereNumber('entry');
+            Route::post('/career-studio/{group}/{entry}/status', [CareerStudioController::class, 'change'])->whereNumber('entry');
             Route::get('/dashboard', [AdminController::class, 'dashboard']);
             Route::prefix('automation')->group(function (): void {
                 Route::get('/', [AdminAutomationController::class, 'overview']);
@@ -140,6 +149,11 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::prefix('student')->middleware(['web', 'auth:web', CheckCredentialEpoch::class, RequireVerifiedEmail::class, 'can:onboarding.manage-own', 'throttle:120,1,student'])->group(function (): void {
+        Route::get('/career/reels/{entry}/playback', [CareerController::class, 'playback'])->whereNumber('entry');
+        Route::post('/career/roadmaps/{entry}/steps/{step}', [CareerController::class, 'progress'])->whereNumber(['entry', 'step']);
+        Route::get('/career/{view}', [CareerController::class, 'index']);
+        Route::get('/career/{view}/{entry}', [CareerController::class, 'show'])->whereNumber('entry');
+        Route::post('/career/{view}/{entry}/bookmark', [CareerController::class, 'bookmark'])->whereNumber('entry');
         Route::get('/dashboard', [WorkspaceController::class, 'dashboard']);
         Route::get('/engagement', [EngagementController::class, 'show']);
         Route::post('/engagement/preferences', [EngagementController::class, 'preferences']);

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Student;
 use App\Events\AutomationOccurred;
 use App\Models\User;
 use App\Services\Assessment\AssignmentEvidence;
+use App\Services\Career\Library;
 use App\Services\Engagement\Engagement;
 use App\Services\LessonCompletion;
 use App\Services\StudentLearning;
@@ -44,7 +45,7 @@ class WorkspaceController
             'deadlines' => $upcoming, 'recommended' => $this->learning->recommendations($user),
             'skills' => $this->skillsRows($user)->limit(4)->get(),
             'projects' => $this->projects()->limit(3)->get(),
-            'career' => $this->career()->limit(3)->get(),
+            'career' => $this->career($user)->limit(3)->get(),
             'achievements' => DB::table('user_achievements')->join('achievements', 'achievements.id', '=', 'user_achievements.achievement_id')
                 ->where('user_id', $user->id)->orderByDesc('achieved_at')->limit(4)->get(['title', 'description', 'achieved_at']),
         ]);
@@ -65,7 +66,7 @@ class WorkspaceController
                 ->orderByRaw('assignments.due_at IS NULL')->orderBy('assignments.due_at')->orderBy('assignments.id'),
             'skills' => $this->skillsRows($user),
             'projects' => $this->projects()->when($request->boolean('legacy'), fn ($query) => $query->where('hub_enabled', false)),
-            'career' => $this->careerPanel(),
+            'career' => $this->careerPanel($user),
             'certificates' => DB::table('certificates')->join('courses', 'courses.id', '=', 'certificates.course_id')
                 ->where('certificates.user_id', $user->id)->whereNull('certificates.revoked_at')->orderByDesc('certificates.issued_at')
                 ->select('certificates.id', 'certificates.serial', 'certificates.issued_at', 'courses.title'),
@@ -132,16 +133,16 @@ class WorkspaceController
         return DB::table('projects')->whereIn('status', ['published', 'open'])->orderByDesc('id')->select('id', 'title', 'description');
     }
 
-    private function career()
+    private function career(User $user)
     {
-        return DB::table('career_content')->where('status', 'published')->orderByDesc('id')->select('id', 'title', 'slug');
+        return app(Library::class)->visible('content', $user)->orderByDesc('id')->select('id', 'title', 'slug');
     }
 
-    private function careerPanel()
+    private function careerPanel(User $user)
     {
-        $content = DB::table('career_content')->where('status', 'published')
+        $content = app(Library::class)->visible('content', $user)
             ->selectRaw("id, title, body, 'article' as kind, updated_at");
-        $internships = DB::table('opportunities')->join('internships', 'internships.opportunity_id', '=', 'opportunities.id')
+        $internships = app(Library::class)->visible('opportunities', $user)->join('internships', 'internships.opportunity_id', '=', 'opportunities.id')
             ->where('opportunities.status', 'published')->where(fn ($q) => $q->whereNull('deadline')->orWhere('deadline', '>', now()))
             ->selectRaw("internships.id, opportunities.title, opportunities.description as body, 'internship' as kind, opportunities.updated_at");
 

@@ -137,7 +137,18 @@ class ProjectHubTest extends TestCase
         $work = $this->postJson($path.'/tasks/'.$task.'/submit', ['body' => 'Exercise work', 'operation_key' => (string) Str::uuid()])->assertOk()->json('data.id');
         $this->actingAs($owner, 'web');
         $this->postJson($path.'/tasks/'.$task.'/review', ['deliverable_id' => $work, 'decision' => 'approved', 'feedback' => 'Complete.'])->assertOk();
-        $this->postJson($path.'/manage/complete', ['confirm' => true])->assertOk();
+        $item = $this->postJson($path.'/manage/portfolio', ['deliverable_id' => $work, 'summary' => 'Approved public summary', 'permission_reference' => 'Client release', 'confirm' => true])->assertOk()->json('data.id');
+        $this->account('admin');
+        $issue = ['operation' => 'issue', 'subject' => 'project', 'id' => $item];
+        $this->postJson('/api/v1/admin/records/certificates', $issue)->assertUnprocessable();
+        $this->actingAs($owner, 'web')->postJson($path.'/manage/complete', ['confirm' => true])->assertOk();
+        $this->account('admin');
+        $certificate = $this->postJson('/api/v1/admin/records/certificates', $issue)->assertOk()->json('data.id');
+        $this->postJson('/api/v1/admin/records/certificates', $issue)->assertOk()->assertJsonPath('data.id', $certificate);
+        $this->actingAs($student, 'web');
+        $public = $this->postJson('/api/v1/student/portfolio', ['published' => true, 'selection' => ['project:'.$item]])->assertOk()->json('data.profile.public_id');
+        $this->getJson('/api/v1/portfolios/'.$public)->assertOk()->assertJsonPath('data.items.0.detail', 'Approved public summary')->assertDontSee('Client release')->assertDontSee('Exercise work');
+        $this->actingAs($owner, 'web');
         $this->postJson($path.'/manage/pay', ['task_id' => $task, 'reference' => 'unsafe-unpaid', 'confirm' => true])->assertConflict();
         $this->assertDatabaseHas('automation_events', ['event_type' => 'project.completed', 'operation_key' => 'project.completed:'.$id]);
     }

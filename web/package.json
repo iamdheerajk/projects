@@ -19,6 +19,7 @@
     "hls.js": "^1.7.5",
     "lucide-react": "^1.89.0",
     "next": "16.5.1",
+    "pdfmake": "^0.2.23",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tabbable": "^6.5.3",
@@ -27,6 +28,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^20",
+    "@types/pdfmake": "^0.2.13",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9.39.5",

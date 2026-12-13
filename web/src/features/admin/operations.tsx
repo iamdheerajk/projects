@@ -56,7 +56,14 @@ const fields: Record<Resource, string[]> = {
     "status",
     "submitted_at",
   ],
-  certificates: ["id", "user_id", "course_id", "serial", "revoked_at"],
+  certificates: [
+    "id",
+    "user_id",
+    "course_id",
+    "project_id",
+    "serial",
+    "revoked_at",
+  ],
   "video-assets": [
     "id",
     "original_name",
@@ -222,14 +229,23 @@ function Mutation({
       inputs = row ? (
         <Confirm>Revoke this certificate.</Confirm>
       ) : (
-        <Field
-          id={`${id}-enrollment`}
-          name="id"
-          label="Completed enrollment ID"
-          type="number"
-          min={1}
-          required
-        />
+        <>
+          <label>
+            Certificate subject
+            <select name="subject">
+              <option value="course">Course</option>
+              <option value="project">Project</option>
+            </select>
+          </label>
+          <Field
+            id={`${id}-enrollment`}
+            name="id"
+            label="Completed enrollment ID or approved project portfolio item ID"
+            type="number"
+            min={1}
+            required
+          />
+        </>
       );
       break;
     case "video-assets":

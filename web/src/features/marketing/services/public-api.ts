@@ -76,6 +76,10 @@ export function submitRecovery(
   });
 }
 
+export function publicRead<T>(path: string) {
+  return request<T>(path, { credentials: "omit" });
+}
+
 export function staffRead<T>(path: string) {
   return request<T>(path, { credentials: "include" });
 }

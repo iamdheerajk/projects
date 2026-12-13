@@ -17021,6 +17021,195 @@
           }
         ]
       }
+    },
+    "/student/passport": {
+      "get": {
+        "summary": "Read private evidence, review scores and learning milestones",
+        "responses": {
+          "200": {
+            "description": "Read private evidence, review scores and learning milestones"
+          },
+          "429": {
+            "description": "Rate limit reached"
+          },
+          "401": {
+            "description": "Session required"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/student/certificates": {
+      "get": {
+        "summary": "List owned certificates including revoked records",
+        "responses": {
+          "200": {
+            "description": "List owned certificates including revoked records"
+          },
+          "429": {
+            "description": "Rate limit reached"
+          },
+          "401": {
+            "description": "Session required"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/student/portfolio": {
+      "get": {
+        "summary": "Read portfolio draft and eligible evidence choices",
+        "responses": {
+          "200": {
+            "description": "Read portfolio draft and eligible evidence choices"
+          },
+          "429": {
+            "description": "Rate limit reached"
+          },
+          "401": {
+            "description": "Session required"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Save portfolio fields, selected evidence and publication consent",
+        "responses": {
+          "200": {
+            "description": "Save portfolio fields, selected evidence and publication consent"
+          },
+          "429": {
+            "description": "Rate limit reached"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "422": {
+            "description": "Invalid fields or unavailable evidence"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "published",
+                  "selection"
+                ],
+                "properties": {
+                  "published": {
+                    "type": "boolean"
+                  },
+                  "selection": {
+                    "type": "array",
+                    "maxItems": 150,
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "introduction": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "education": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "github": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "linkedin": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/certificates/{serial}": {
+      "get": {
+        "summary": "Verify certificate status by public serial",
+        "responses": {
+          "200": {
+            "description": "Verify certificate status by public serial"
+          },
+          "429": {
+            "description": "Rate limit reached"
+          },
+          "404": {
+            "description": "No visible record"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "serial",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/portfolios/{publicId}": {
+      "get": {
+        "summary": "Read selected public portfolio items",
+        "responses": {
+          "200": {
+            "description": "Read selected public portfolio items"
+          },
+          "429": {
+            "description": "Rate limit reached"
+          },
+          "404": {
+            "description": "No visible record"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publicId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
     }
   },
   "components": {

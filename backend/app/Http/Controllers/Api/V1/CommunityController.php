@@ -96,8 +96,13 @@ class CommunityController
         $admin = $r->user()->can('portal.admin');
         abort_unless($admin || $r->user()->can('portal.mentor'), 403);
         $students = DB::table('mentor_assignments as a')->join('users as u', 'u.id', '=', 'a.student_id')->where('mentor_id', $r->user()->id)->get(['u.id', 'u.name']);
-        foreach ($students as $s) {
-            $s->courses = DB::table('enrollments as e')->join('courses as c', 'c.id', '=', 'e.course_id')->where('e.user_id', $s->id)->select('c.title', 'e.status')->selectSub(DB::table('lesson_progress')->whereColumn('enrollment_id', 'e.id')->whereNotNull('completed_at')->selectRaw('count(*)'), 'completed_lessons')->selectSub(DB::table('submissions')->whereColumn('enrollment_id', 'e.id')->where('status', 'revision_requested')->selectRaw('count(*)'), 'revision_requests')->get();
+        $courses = DB::table('enrollments as e')->join('courses as c', 'c.id', '=', 'e.course_id')
+            ->whereIn('e.user_id', $students->pluck('id'))->select('e.user_id', 'c.title', 'e.status')
+            ->selectSub(DB::table('lesson_progress')->whereColumn('enrollment_id', 'e.id')->whereNotNull('completed_at')->selectRaw('count(*)'), 'completed_lessons')
+            ->selectSub(DB::table('submissions')->whereColumn('enrollment_id', 'e.id')->where('status', 'revision_requested')->selectRaw('count(*)'), 'revision_requests')
+            ->get()->groupBy('user_id');
+        foreach ($students as $student) {
+            $student->courses = $courses->get($student->id, collect())->map(fn ($course) => collect($course)->except('user_id'));
         }
 
         return $this->result(['students' => $students, 'reports' => $admin ? DB::table('discussion_posts')->whereIn('id', DB::table('discussion_reports')->select('post_id'))->oldest('id')->limit(100)->get(['id', 'body']) : [], 'admin' => $admin]);

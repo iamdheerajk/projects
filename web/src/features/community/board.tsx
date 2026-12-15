@@ -21,7 +21,7 @@ export function Board() {
   const course = chosen || courses.data?.[0]?.id;
   const write = useStudentMutation();
   return (
-    <main className="content-stack">
+    <section className="content-stack">
       <h1>Community and support</h1>
       <p>
         Ask specific questions, credit others and keep contact details and
@@ -82,7 +82,7 @@ export function Board() {
           #{t.id} {t.subject} · {t.status} {t.reply}
         </p>
       ))}
-    </main>
+    </section>
   );
 }
 function Discussion({ course }: { course: number }) {

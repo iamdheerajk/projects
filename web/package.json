@@ -26,6 +26,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^20",
     "@types/pdfmake": "^0.2.13",
@@ -33,11 +34,13 @@
     "@types/react-dom": "^19",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.1",
+    "playwright-core": "^1.66.0",
     "postcss": "^8.5.34",
     "prettier": "^3.10.2",
     "serve": "^14.2.8",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "web-vitals": "^6.2.3"
   },
   "engines": {
     "node": ">=24 <25"

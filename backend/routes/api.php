@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AccountWorkspaceController;
 use App\Http\Controllers\Api\V1\Admin\AdminController;
+use App\Http\Controllers\Api\V1\Admin\BusinessController;
 use App\Http\Controllers\Api\V1\Admin\CourseEditorController;
 use App\Http\Controllers\Api\V1\Admin\OperationsController;
 use App\Http\Controllers\Api\V1\Admin\VideoController;
@@ -112,6 +113,9 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/{course}/resources/{resource}', [CourseEditorController::class, 'download'])->whereNumber(['course', 'resource']);
         });
         Route::prefix('admin')->middleware('can:portal.admin')->group(function (): void {
+            Route::get('/business', [BusinessController::class, 'report']);
+            Route::get('/business/enquiries', [BusinessController::class, 'enquiries']);
+            Route::post('/business/enquiries/{lead}', [BusinessController::class, 'save'])->whereNumber('lead');
             Route::get('/career-studio/options', [CareerStudioController::class, 'options']);
             Route::get('/career-studio/content/{entry}/playback', [CareerStudioController::class, 'playback'])->whereNumber('entry');
             Route::get('/career-studio/{group}', [CareerStudioController::class, 'index']);

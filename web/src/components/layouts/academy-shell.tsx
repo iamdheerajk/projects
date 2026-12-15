@@ -241,6 +241,11 @@ const spaces = {
     links: [
       { href: "/admin/", label: "Overview", icon: LayoutDashboard },
       { href: "/admin/community/", label: "Community", icon: CircleHelp },
+      {
+        href: "/admin/business/",
+        label: "Business intelligence",
+        icon: ChartNoAxesColumnIncreasing,
+      },
       { href: "/admin/users/", label: "People", icon: GraduationCap },
       { href: "/admin/courses/", label: "Course builder", icon: BookOpen },
       {

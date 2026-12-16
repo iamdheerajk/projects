@@ -38,6 +38,7 @@ use App\Http\Controllers\Api\V1\Student\LessonWorkController;
 use App\Http\Controllers\Api\V1\Student\StudyController;
 use App\Http\Controllers\Api\V1\Student\WorkspaceController;
 use App\Http\Middleware\CheckCredentialEpoch;
+use App\Http\Middleware\RequireLearnerToken;
 use App\Http\Middleware\RequireVerifiedEmail;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\CheckAbilities;
@@ -158,7 +159,7 @@ Route::prefix('v1')->group(function (): void {
         });
     });
 
-    Route::prefix('student')->middleware(['web', 'auth:web', CheckCredentialEpoch::class, RequireVerifiedEmail::class, 'can:onboarding.manage-own', 'throttle:120,1,student'])->group(function (): void {
+    $learnerRoutes = function (): void {
         Route::get('/passport', [IdentityController::class, 'passport']);
         Route::get('/certificates', [IdentityController::class, 'certificates']);
         Route::get('/portfolio', [IdentityController::class, 'edit']);
@@ -181,14 +182,7 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/catalogue/{slug}', [CatalogueController::class, 'show']);
         Route::post('/catalogue/{slug}/enroll', [CatalogueController::class, 'enroll']);
         Route::post('/catalogue/{slug}/purchase-interest', [CatalogueController::class, 'purchaseInterest'])->middleware('throttle:10,1,student-purchase');
-        Route::post('/checkout/{slug}/quote', [CheckoutController::class, 'quote'])->middleware('throttle:20,1,checkout-quote');
-        Route::post('/checkout/{slug}/order', [CheckoutController::class, 'place'])->middleware('throttle:10,1,checkout-order');
         Route::get('/orders', [CheckoutController::class, 'history']);
-        Route::get('/orders/{order}', [CheckoutController::class, 'show'])->whereNumber('order');
-        Route::post('/orders/{order}/reconcile', [CheckoutController::class, 'refresh'])->whereNumber('order')->middleware('throttle:10,1,checkout-refresh');
-        Route::post('/orders/{order}/cancel', [CheckoutController::class, 'cancel'])->whereNumber('order');
-        Route::post('/orders/{order}/verify', [CheckoutController::class, 'verify'])->whereNumber('order')->middleware('throttle:20,1,checkout-callback');
-        Route::post('/orders/{order}/refunds', [CheckoutController::class, 'refund'])->whereNumber('order')->middleware('throttle:6,1,checkout-refund');
         Route::get('/library', [StudyController::class, 'library']);
         Route::get('/lessons/{lesson}', [StudyController::class, 'lesson'])->whereNumber('lesson');
         Route::post('/lessons/{lesson}/start', [StudyController::class, 'start'])->whereNumber('lesson');
@@ -219,6 +213,28 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/notifications/{notification}/read', [WorkspaceController::class, 'readNotification'])->whereNumber('notification');
         Route::get('/focus', [FocusController::class, 'show']);
         Route::post('/focus', [FocusController::class, 'change']);
+    };
+    Route::prefix('student')->middleware(['web', 'auth:web', CheckCredentialEpoch::class, RequireVerifiedEmail::class, 'can:onboarding.manage-own', 'throttle:120,1,student'])->group(function () use ($learnerRoutes): void {
+        $learnerRoutes();
+        Route::post('/checkout/{slug}/quote', [CheckoutController::class, 'quote'])->middleware('throttle:20,1,checkout-quote');
+        Route::post('/checkout/{slug}/order', [CheckoutController::class, 'place'])->middleware('throttle:10,1,checkout-order');
+        Route::get('/orders/{order}', [CheckoutController::class, 'show'])->whereNumber('order');
+        Route::post('/orders/{order}/reconcile', [CheckoutController::class, 'refresh'])->whereNumber('order')->middleware('throttle:10,1,checkout-refresh');
+        Route::post('/orders/{order}/cancel', [CheckoutController::class, 'cancel'])->whereNumber('order');
+        Route::post('/orders/{order}/verify', [CheckoutController::class, 'verify'])->whereNumber('order')->middleware('throttle:20,1,checkout-callback');
+        Route::post('/orders/{order}/refunds', [CheckoutController::class, 'refund'])->whereNumber('order')->middleware('throttle:6,1,checkout-refund');
+    });
+
+    Route::prefix('mobile')->middleware(['auth:sanctum', RequireLearnerToken::class, RequireVerifiedEmail::class, 'can:onboarding.manage-own', 'throttle:120,1,mobile'])->group(function () use ($learnerRoutes): void {
+        $learnerRoutes();
+        Route::get('/profile', [AccountWorkspaceController::class, 'settings']);
+        Route::post('/profile', [AccountWorkspaceController::class, 'profile']);
+        Route::get('/projects', [ProjectController::class, 'marketplace']);
+        Route::get('/projects/mine', [ProjectController::class, 'mine']);
+        Route::get('/projects/{project}', [ProjectController::class, 'show'])->whereNumber('project');
+        Route::post('/projects/{project}/apply', [ProjectController::class, 'apply'])->whereNumber('project');
+        Route::get('/projects/{project}/workspace', [ProjectWorkspaceController::class, 'show'])->whereNumber('project');
+        Route::post('/projects/{project}/tasks/{task}/{action}', [ProjectWorkspaceController::class, 'taskAction'])->whereNumber(['project', 'task']);
     });
 
     Route::prefix('account')->middleware(['web', CheckCredentialEpoch::class])->group(function (): void {

@@ -27,7 +27,7 @@ class QuizController
             return [
                 'title' => $definition->title, 'questions' => $this->attempts->questions($definition->id), 'pass_score' => $definition->pass_score,
                 'time_limit_seconds' => $definition->time_limit_seconds, 'attempt_limit' => $definition->attempt_limit,
-                'attempts_used' => $scope->count(), 'server_time' => now()->toISOString(), 'csrf_token' => $request->session()->token(),
+                'attempts_used' => $scope->count(), 'server_time' => now()->toISOString(), 'csrf_token' => $request->hasSession() ? $request->session()->token() : null,
                 'attempt' => $active && ! $active->submitted_at ? $this->attempts->result($definition, $active) : null,
                 'history' => $scope->whereNotNull('submitted_at')->latest('id')->limit(20)->get(['id', 'attempt_number', 'score', 'submitted_at']),
             ];

@@ -66,7 +66,7 @@ class StudyController
         $session = $progress->start($request->user(), $lesson, $key);
 
         return $this->result(['session_id' => $session->id, 'sequence' => $session->last_sequence,
-            'closed' => (bool) $session->ended_at, 'csrf_token' => $request->session()->token()]);
+            'closed' => (bool) $session->ended_at, 'csrf_token' => $request->hasSession() ? $request->session()->token() : null]);
     }
 
     public function save(Request $request, int $lesson, LearningProgress $progress): JsonResponse
@@ -105,7 +105,7 @@ class StudyController
         $asset = DB::table('video_assets')->find($row->video_asset_id);
         abort_unless($asset, 404);
 
-        return $this->result($playback->source($asset, url('/api/v1/student/lessons/'.$lesson.'/video')));
+        return $this->result($playback->source($asset, url($request->route()->getPrefix().'/lessons/'.$lesson.'/video')));
     }
 
     public function playbackSample(Request $request, int $lesson): JsonResponse

@@ -1,0 +1,2381 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "F5 Academy mobile learner API",
+    "version": "1.0.0",
+    "description": "Verified learner accounts with revocable Sanctum device tokens. See mobile-integration.md for request sequences."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "paths": {
+    "/auth/tokens": {
+      "$ref": "./openapi.json#/paths/~1auth~1tokens"
+    },
+    "/auth/tokens/current": {
+      "$ref": "./openapi.json#/paths/~1auth~1tokens~1current"
+    },
+    "/me": {
+      "$ref": "./openapi.json#/paths/~1me"
+    },
+    "/learning/courses": {
+      "$ref": "./openapi.json#/paths/~1learning~1courses"
+    },
+    "/certificates/{serial}": {
+      "$ref": "./openapi.json#/paths/~1certificates~1{serial}"
+    },
+    "/mobile/assignments/{assignment}": {
+      "get": {
+        "summary": "Read an assignment and the learner’s submission history",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "assignment",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}/get/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}/get/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}/get/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}/get/responses/429"
+          }
+        }
+      },
+      "post": {
+        "summary": "Open, save or submit a draft assignment",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "assignment",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}/post/requestBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}/post/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}/post/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}/post/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}/post/responses/429"
+          }
+        }
+      }
+    },
+    "/mobile/assignments/{assignment}/files": {
+      "post": {
+        "summary": "Upload private draft evidence",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "assignment",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1files/post/requestBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1files/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1files/post/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1files/post/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1files/post/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1files/post/responses/429"
+          }
+        }
+      }
+    },
+    "/mobile/assignments/{assignment}/files/{file}/remove": {
+      "post": {
+        "summary": "Remove a private draft attachment",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "assignment",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1files~1{file}~1remove/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1files~1{file}~1remove/post/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1files~1{file}~1remove/post/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1files~1{file}~1remove/post/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1files~1{file}~1remove/post/responses/429"
+          }
+        }
+      }
+    },
+    "/mobile/assignments/{assignment}/submissions/{submission}/files/{file}": {
+      "get": {
+        "summary": "Download an owned assignment attachment",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "assignment",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "submission",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1submissions~1{submission}~1files~1{file}/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1submissions~1{submission}~1files~1{file}/get/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1submissions~1{submission}~1files~1{file}/get/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1submissions~1{submission}~1files~1{file}/get/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1submissions~1{submission}~1files~1{file}/get/responses/429"
+          }
+        }
+      }
+    },
+    "/mobile/assignments/{assignment}/submit": {
+      "post": {
+        "summary": "Submit a response to an entitled assignment",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "assignment",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1submit/post/requestBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1submit/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1submit/post/responses/404"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1submit/post/responses/429"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1submit/post/responses/422"
+          },
+          "419": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1submit/post/responses/419"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1assignments~1{assignment}~1submit/post/responses/409"
+          }
+        }
+      }
+    },
+    "/mobile/career/reels/{entry}/playback": {
+      "get": {
+        "summary": "Issue an authorized signed reel playback URL",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "entry",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1career~1reels~1{entry}~1playback/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1career~1reels~1{entry}~1playback/get/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1career~1reels~1{entry}~1playback/get/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1career~1reels~1{entry}~1playback/get/responses/422"
+          }
+        }
+      }
+    },
+    "/mobile/career/roadmaps/{entry}/steps/{step}": {
+      "post": {
+        "summary": "Set private completion for a roadmap step",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "entry",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "step",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1career~1roadmaps~1{entry}~1steps~1{step}/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1career~1roadmaps~1{entry}~1steps~1{step}/post/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1career~1roadmaps~1{entry}~1steps~1{step}/post/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1career~1roadmaps~1{entry}~1steps~1{step}/post/responses/422"
+          }
+        }
+      }
+    },
+    "/mobile/career/{view}": {
+      "get": {
+        "summary": "Browse guides, reels, verified opportunities or roadmaps",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "view",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1career~1{view}/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1career~1{view}/get/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1career~1{view}/get/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1career~1{view}/get/responses/422"
+          }
+        }
+      }
+    },
+    "/mobile/career/{view}/{entry}": {
+      "get": {
+        "summary": "Read an entry available to the learner",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "view",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entry",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1career~1{view}~1{entry}/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1career~1{view}~1{entry}/get/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1career~1{view}~1{entry}/get/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1career~1{view}~1{entry}/get/responses/422"
+          }
+        }
+      }
+    },
+    "/mobile/career/{view}/{entry}/bookmark": {
+      "post": {
+        "summary": "Set the learner’s bookmark state",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "view",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entry",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1career~1{view}~1{entry}~1bookmark/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1career~1{view}~1{entry}~1bookmark/post/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1career~1{view}~1{entry}~1bookmark/post/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1career~1{view}~1{entry}~1bookmark/post/responses/422"
+          }
+        }
+      }
+    },
+    "/mobile/catalogue": {
+      "get": {
+        "summary": "Search the published catalogue",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1catalogue/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1catalogue/get/responses/404"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1catalogue/get/responses/429"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1catalogue/get/responses/422"
+          }
+        }
+      }
+    },
+    "/mobile/catalogue/{slug}": {
+      "get": {
+        "summary": "Read course details and entitlement action",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1catalogue~1{slug}/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1catalogue~1{slug}/get/responses/404"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1catalogue~1{slug}/get/responses/429"
+          }
+        }
+      }
+    },
+    "/mobile/catalogue/{slug}/enroll": {
+      "post": {
+        "summary": "Create or reuse an enrollment",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1catalogue~1{slug}~1enroll/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1catalogue~1{slug}~1enroll/post/responses/404"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1catalogue~1{slug}~1enroll/post/responses/429"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1catalogue~1{slug}~1enroll/post/responses/422"
+          },
+          "419": {
+            "$ref": "./openapi.json#/paths/~1student~1catalogue~1{slug}~1enroll/post/responses/419"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1catalogue~1{slug}~1enroll/post/responses/409"
+          }
+        }
+      }
+    },
+    "/mobile/catalogue/{slug}/purchase-interest": {
+      "post": {
+        "summary": "Request paid course availability",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "$ref": "./openapi.json#/paths/~1student~1catalogue~1{slug}~1purchase-interest/post/responses/202"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1catalogue~1{slug}~1purchase-interest/post/responses/404"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1catalogue~1{slug}~1purchase-interest/post/responses/429"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1catalogue~1{slug}~1purchase-interest/post/responses/422"
+          },
+          "419": {
+            "$ref": "./openapi.json#/paths/~1student~1catalogue~1{slug}~1purchase-interest/post/responses/419"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1catalogue~1{slug}~1purchase-interest/post/responses/409"
+          }
+        }
+      }
+    },
+    "/mobile/certificates": {
+      "get": {
+        "summary": "List owned certificates including revoked records",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1certificates/get/responses/200"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1certificates/get/responses/429"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          }
+        }
+      }
+    },
+    "/mobile/community/courses": {
+      "get": {
+        "summary": "CommunityController · courses",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response, wrapped in data."
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          }
+        }
+      }
+    },
+    "/mobile/community/mentor": {
+      "get": {
+        "summary": "CommunityController · mentor",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response, wrapped in data."
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          }
+        }
+      }
+    },
+    "/mobile/community/tickets": {
+      "get": {
+        "summary": "CommunityController · tickets",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response, wrapped in data."
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          }
+        }
+      },
+      "post": {
+        "summary": "CommunityController · openTicket",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response, wrapped in data."
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          }
+        }
+      }
+    },
+    "/mobile/community/{course}": {
+      "get": {
+        "summary": "CommunityController · feed",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response, wrapped in data."
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          }
+        }
+      },
+      "post": {
+        "summary": "CommunityController · write",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response, wrapped in data."
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          }
+        }
+      }
+    },
+    "/mobile/dashboard": {
+      "get": {
+        "summary": "Read personalized dashboard",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1dashboard/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1dashboard/get/responses/404"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1dashboard/get/responses/429"
+          }
+        }
+      }
+    },
+    "/mobile/engagement": {
+      "get": {
+        "summary": "Read personal engagement and refresh earned rewards",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1engagement/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1engagement/get/responses/429"
+          }
+        }
+      }
+    },
+    "/mobile/engagement/preferences": {
+      "post": {
+        "summary": "Update personal learning goals and in-app reminder consent",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "./openapi.json#/paths/~1student~1engagement~1preferences/post/requestBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1engagement~1preferences/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1engagement~1preferences/post/responses/429"
+          },
+          "419": {
+            "$ref": "./openapi.json#/paths/~1student~1engagement~1preferences/post/responses/419"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1engagement~1preferences/post/responses/422"
+          }
+        }
+      }
+    },
+    "/mobile/focus": {
+      "get": {
+        "summary": "Read the personal focus timer and most recent summary",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1focus/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1focus/get/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1focus/get/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1focus/get/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1focus/get/responses/429"
+          }
+        }
+      },
+      "post": {
+        "summary": "Start, pause, resume or finish a focus session",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "./openapi.json#/paths/~1student~1focus/post/requestBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1focus/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1focus/post/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1focus/post/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1focus/post/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1focus/post/responses/429"
+          }
+        }
+      }
+    },
+    "/mobile/lessons/{lesson}": {
+      "get": {
+        "summary": "Read the entitled lesson and its curriculum",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}/get/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}/get/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}/get/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}/get/responses/429"
+          }
+        }
+      }
+    },
+    "/mobile/lessons/{lesson}/notes": {
+      "get": {
+        "summary": "Read private lesson notes",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1notes/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1notes/get/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1notes/get/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1notes/get/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1notes/get/responses/429"
+          }
+        }
+      },
+      "post": {
+        "summary": "Save private notes against their current revision",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1notes/post/requestBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1notes/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1notes/post/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1notes/post/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1notes/post/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1notes/post/responses/429"
+          }
+        }
+      }
+    },
+    "/mobile/lessons/{lesson}/playback": {
+      "get": {
+        "summary": "Authorize entitled lesson video playback",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1playback/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1playback/get/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1playback/get/responses/409"
+          },
+          "503": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1playback/get/responses/503"
+          }
+        }
+      }
+    },
+    "/mobile/lessons/{lesson}/playback-samples": {
+      "post": {
+        "summary": "Submit an idempotent video performance sample",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1playback-samples/post/requestBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1playback-samples/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1playback-samples/post/responses/404"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1playback-samples/post/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1playback-samples/post/responses/429"
+          }
+        }
+      }
+    },
+    "/mobile/lessons/{lesson}/progress": {
+      "post": {
+        "summary": "Synchronize a monotonic progress checkpoint",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1progress/post/requestBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1progress/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1progress/post/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1progress/post/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1progress/post/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1progress/post/responses/429"
+          }
+        }
+      }
+    },
+    "/mobile/lessons/{lesson}/quizzes/{quiz}": {
+      "get": {
+        "summary": "Read quiz settings, active attempt and question prompts",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "quiz",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}/get/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}/get/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}/get/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}/get/responses/429"
+          }
+        }
+      },
+      "post": {
+        "summary": "Grade a knowledge check on the server",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "quiz",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}/post/requestBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}/post/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}/post/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}/post/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}/post/responses/429"
+          }
+        }
+      }
+    },
+    "/mobile/lessons/{lesson}/quizzes/{quiz}/attempts": {
+      "post": {
+        "summary": "Start or resume a quiz attempt",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "quiz",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}~1attempts/post/requestBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}~1attempts/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}~1attempts/post/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}~1attempts/post/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}~1attempts/post/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}~1attempts/post/responses/429"
+          }
+        }
+      }
+    },
+    "/mobile/lessons/{lesson}/quizzes/{quiz}/attempts/{attempt}": {
+      "get": {
+        "summary": "Load a learner’s own quiz attempt",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "quiz",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "attempt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}~1attempts~1{attempt}/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}~1attempts~1{attempt}/get/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}~1attempts~1{attempt}/get/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}~1attempts~1{attempt}/get/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}~1attempts~1{attempt}/get/responses/429"
+          }
+        }
+      },
+      "post": {
+        "summary": "Save quiz answers or submit the attempt",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "quiz",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "attempt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}~1attempts~1{attempt}/post/requestBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}~1attempts~1{attempt}/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}~1attempts~1{attempt}/post/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}~1attempts~1{attempt}/post/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}~1attempts~1{attempt}/post/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1quizzes~1{quiz}~1attempts~1{attempt}/post/responses/429"
+          }
+        }
+      }
+    },
+    "/mobile/lessons/{lesson}/resources/{resource}": {
+      "get": {
+        "summary": "Download a resource from an entitled lesson",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "resource",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1resources~1{resource}/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1resources~1{resource}/get/responses/404"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1resources~1{resource}/get/responses/429"
+          }
+        }
+      }
+    },
+    "/mobile/lessons/{lesson}/start": {
+      "post": {
+        "summary": "Create or retry a lesson study session",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1start/post/requestBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1start/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1start/post/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1start/post/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1start/post/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1start/post/responses/429"
+          }
+        },
+        "description": "On mobile csrf_token is null. Use bearer authentication and keep client_key stable across retries."
+      }
+    },
+    "/mobile/lessons/{lesson}/support": {
+      "get": {
+        "summary": "Read personal lesson support questions and replies",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1support/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1support/get/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1support/get/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1support/get/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1support/get/responses/429"
+          }
+        }
+      },
+      "post": {
+        "summary": "Send an idempotent lesson support question",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1support/post/requestBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1support/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1support/post/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1support/post/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1support/post/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1support/post/responses/429"
+          }
+        }
+      }
+    },
+    "/mobile/lessons/{lesson}/video": {
+      "get": {
+        "summary": "Play an entitled private video with range support",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1video/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1video/get/responses/404"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1video/get/responses/429"
+          },
+          "206": {
+            "$ref": "./openapi.json#/paths/~1student~1lessons~1{lesson}~1video/get/responses/206"
+          }
+        }
+      }
+    },
+    "/mobile/library": {
+      "get": {
+        "summary": "Read current student enrollments",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1library/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1library/get/responses/404"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1library/get/responses/429"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1library/get/responses/422"
+          }
+        }
+      }
+    },
+    "/mobile/notifications/{notification}/read": {
+      "post": {
+        "summary": "Mark a personal notification as read",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "notification",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1notifications~1{notification}~1read/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1notifications~1{notification}~1read/post/responses/404"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1notifications~1{notification}~1read/post/responses/429"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1notifications~1{notification}~1read/post/responses/422"
+          },
+          "419": {
+            "$ref": "./openapi.json#/paths/~1student~1notifications~1{notification}~1read/post/responses/419"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1notifications~1{notification}~1read/post/responses/409"
+          }
+        }
+      }
+    },
+    "/mobile/orders": {
+      "get": {
+        "summary": "Read owned purchase history",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1orders/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1orders/get/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1orders/get/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1orders/get/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1orders/get/responses/429"
+          },
+          "503": {
+            "$ref": "./openapi.json#/paths/~1student~1orders/get/responses/503"
+          }
+        }
+      }
+    },
+    "/mobile/panels/{panel}": {
+      "get": {
+        "summary": "Read a student workspace panel",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "panel",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1panels~1{panel}/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1panels~1{panel}/get/responses/404"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1panels~1{panel}/get/responses/429"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1panels~1{panel}/get/responses/422"
+          }
+        }
+      }
+    },
+    "/mobile/passport": {
+      "get": {
+        "summary": "Read private evidence, review scores and learning milestones",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1passport/get/responses/200"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1passport/get/responses/429"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          }
+        }
+      }
+    },
+    "/mobile/portfolio": {
+      "get": {
+        "summary": "Read portfolio draft and eligible evidence choices",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1portfolio/get/responses/200"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1portfolio/get/responses/429"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          }
+        }
+      },
+      "post": {
+        "summary": "Save portfolio fields, selected evidence and publication consent",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "./openapi.json#/paths/~1student~1portfolio/post/requestBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1portfolio/post/responses/200"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1portfolio/post/responses/429"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1portfolio/post/responses/422"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          }
+        }
+      }
+    },
+    "/mobile/profile": {
+      "get": {
+        "summary": "Read own profile and learning preferences",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1account~1settings/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1account~1settings/get/responses/429"
+          }
+        }
+      },
+      "post": {
+        "summary": "Update own profile",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "./openapi.json#/paths/~1account~1profile/post/requestBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1account~1profile/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "419": {
+            "$ref": "./openapi.json#/paths/~1account~1profile/post/responses/419"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1account~1profile/post/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1account~1profile/post/responses/429"
+          }
+        }
+      }
+    },
+    "/mobile/projects": {
+      "get": {
+        "summary": "Browse available project opportunities",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1marketplace/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1marketplace/get/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1marketplace/get/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1marketplace/get/responses/422"
+          }
+        }
+      }
+    },
+    "/mobile/projects/mine": {
+      "get": {
+        "summary": "List the learner’s applications and private portfolio evidence",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1mine/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1mine/get/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1mine/get/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1mine/get/responses/422"
+          }
+        }
+      }
+    },
+    "/mobile/projects/{project}": {
+      "get": {
+        "summary": "Read project requirements, milestone terms, and eligibility",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1{project}/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1{project}/get/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1{project}/get/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1{project}/get/responses/422"
+          }
+        }
+      }
+    },
+    "/mobile/projects/{project}/apply": {
+      "post": {
+        "summary": "Apply to a project using accepted terms",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "$ref": "./openapi.json#/paths/~1project-hub~1{project}~1apply/post/requestBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1{project}~1apply/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1{project}~1apply/post/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1{project}~1apply/post/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1{project}~1apply/post/responses/422"
+          }
+        }
+      }
+    },
+    "/mobile/projects/{project}/tasks/{task}/{action}": {
+      "post": {
+        "summary": "Move a task, comment, submit work, or review a deliverable",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "task",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1{project}~1tasks~1{task}~1{action}/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1{project}~1tasks~1{task}~1{action}/post/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1{project}~1tasks~1{task}~1{action}/post/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1{project}~1tasks~1{task}~1{action}/post/responses/422"
+          }
+        }
+      }
+    },
+    "/mobile/projects/{project}/workspace": {
+      "get": {
+        "summary": "Read the role-scoped project workspace",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1{project}~1workspace/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1{project}~1workspace/get/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1{project}~1workspace/get/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1project-hub~1{project}~1workspace/get/responses/422"
+          }
+        }
+      }
+    },
+    "/mobile/skills/options": {
+      "get": {
+        "summary": "List skills available to self-declare",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1skills~1options/get/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1skills~1options/get/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1skills~1options/get/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1skills~1options/get/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1skills~1options/get/responses/429"
+          }
+        }
+      }
+    },
+    "/mobile/skills/self-declare": {
+      "post": {
+        "summary": "Record a self-declared skill",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "./openapi.json#/paths/~1student~1skills~1self-declare/post/requestBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "./openapi.json#/paths/~1student~1skills~1self-declare/post/responses/200"
+          },
+          "401": {
+            "description": "Missing, expired or revoked device token"
+          },
+          "403": {
+            "description": "Insufficient permission, scope or entitlement"
+          },
+          "404": {
+            "$ref": "./openapi.json#/paths/~1student~1skills~1self-declare/post/responses/404"
+          },
+          "409": {
+            "$ref": "./openapi.json#/paths/~1student~1skills~1self-declare/post/responses/409"
+          },
+          "422": {
+            "$ref": "./openapi.json#/paths/~1student~1skills~1self-declare/post/responses/422"
+          },
+          "429": {
+            "$ref": "./openapi.json#/paths/~1student~1skills~1self-declare/post/responses/429"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Opaque Sanctum token"
+      }
+    }
+  }
+}
